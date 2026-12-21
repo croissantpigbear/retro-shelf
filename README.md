@@ -1,0 +1,54 @@
+# Retro Shelf
+
+Puts your games on the drives and SD cards of console loaders, the way
+each loader wants them, and checks every game against
+RetroAchievements. One app, one page in your browser, a tab per console.
+Drives are only looked at, never formatted or wiped.
+
+| Tab | Where the games go | What it does |
+|---|---|---|
+| Wii & GameCube | USB Loader GX's drive, and the SD card | ISO, WBFS, RVZ, WIA, NKit → `wbfs/Title [ID6]/ID6.wbfs` (split for FAT32); GameCube → `games/Title [ID6]/game.iso` for Nintendont; [Wiibora](https://github.com/croissantpigbear/wiibora) onto the SD card, Ocarina on |
+| PS2 | The OPL folder (USB drive, or what UDPFS Server serves) | Add ISO/ZSO/CSO and CD games as BIN/CUE (made into ISO) to DVD/CD; rename, edit or fetch game info, check against Redump, compress to ZSO (this is OPL Library from udpfs-server) |
+| N64 | The SummerCart64's SD card | ROMs as .z64 (v64/n64 turned around), and the n64ra menu |
+| Dreamcast | GDEMU's SD card | GDI and CDI into numbered folders with `name.txt`; then GD MENU Card Manager's Save Changes rebuilds openMenu |
+
+Each game gets a RetroAchievements verdict: **Supported** (RA knows this
+dump), **Other version** (RA has the game, not this dump: it lists the
+versions it supports), or **No set**. Retro Shelf computes the hash the
+way rcheevos does for each console (`shelf/rahash.py`;
+`tests/test_hashes.py` compares it with rcheevos itself) and looks it up
+in RA's game list. It needs your RA username and Web API key (Settings);
+a key saved by xeRAbora or Wiibora is used by itself.
+
+A Wii WBFS written here keeps the part of the disc RetroAchievements'
+hash reads (rcheevos takes each partition's data offset from the start
+of the disc, which lands in the update partition), so the file hashes
+as the disc does: no hash fix-ups needed for Wiibora. The hash is checked
+after writing and handed to Wiibora.
+
+## Downloads
+
+Mac (Intel and Apple silicon) and Windows, with Python inside: see
+Releases. RVZ/WIA need [Dolphin](https://dolphin-emu.org) installed (it
+brings `dolphin-tool`); NKit needs `nkit2iso`.
+
+## From source
+
+    python3 retro_shelf.pyw            # needs Python 3.10+, lz4 for ZSO
+
+    ./build.sh                         # dist/Retro-Shelf-mac.zip, dist/Retro-Shelf-windows.zip
+
+## Layout
+
+- `retro_shelf.pyw`: starts the server (127.0.0.1 only) and the browser.
+- `shelf/server.py`: the page's requests; `shelf/common.py`: drives, file
+  systems, settings, the job runner.
+- `shelf/wii.py`, `ps2.py`, `n64.py`, `dc.py`: one per tab.
+- `shelf/rahash.py`: RetroAchievements hashes; `shelf/ra.py`: RA's Web API.
+- `shelf/ps2lib/`: `game_info.py` and `zso_tool.py` from udpfs-server,
+  `compressed_iso/` from rickgaiser/neutrino (AFL-3.0).
+- `shelf/data/wiibora_stub.bin`: Wiibora's stub (from wiibora's
+  `wii_data.c`), written to the SD card with this computer's address.
+- `web/index.html`: the page.
+- `tests/`: hash tests against rcheevos, a stand-in RA server, a small
+  ISO 9660 writer for test discs.

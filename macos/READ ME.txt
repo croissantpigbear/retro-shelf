@@ -1,0 +1,20 @@
+Retro Shelf for Mac
+===================
+
+Nothing to install: Python is included (Intel and Apple silicon).
+
+1. Drag "Retro Shelf" into your Applications folder.
+
+2. First open: the app is not signed by Apple, so macOS refuses it once.
+   Open System Settings > Privacy & Security, scroll down and press
+   "Open Anyway" next to Retro Shelf. (On older macOS: right-click the app
+   and choose Open.)
+   Or in Terminal:  xattr -dr com.apple.quarantine "/Applications/Retro Shelf.app"
+
+3. It opens in your browser. A small window stays open while it runs;
+   close it to quit. If macOS asks to let it read a removable volume, say
+   Allow.
+
+RetroAchievements: put your username and Web API key (retroachievements.org,
+Settings, Keys) in Retro Shelf's Settings. A key already saved by xeRAbora
+or Wiibora is used by itself.
