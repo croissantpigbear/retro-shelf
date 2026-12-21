@@ -148,6 +148,11 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
         <div class="col"><label class="k">USB drive with the games (USB Loader GX)</label><select id="wii-drive" data-kind="target" data-lib="wii"></select><div class="why" id="wii-drive-why"></div></div>
         <div class="col"><label class="k">SD card (USB Loader GX, its art, and Wiibora)</label><select id="wii-sd" data-kind="sd" data-lib="wii"></select><div class="why" id="wii-sd-why"></div></div>
       </div>
+      <div class="row" style="align-items:flex-start;margin-top:6px">
+        <div style="flex:0 1 360px"><label class="k">Address the Wii sends to (the computer running Wiibora)</label>
+          <input type="text" id="wii-ip" list="wii-ips" spellcheck="false" placeholder="192.168.1.20"><datalist id="wii-ips"></datalist></div>
+        <div class="col"><div class="why" id="wii-ipwhy" style="margin-top:24px"></div></div>
+      </div>
     </section>
     <section id="wii-libsec" hidden>
       <div class="head"><h2><b>2</b>On the drive <span class="n dimt" id="wii-libn"></span></h2>
@@ -567,10 +572,22 @@ function renderWii(v, busy, go) {
     return checkRow(sel.wii, g.i, selectable(g), busy, '<td><div class="t">' + esc(g.ra_title || g.title) + '</div><div class="meta">' + esc(sub.join(" · ")) + '</div><div class="meta" title="' + esc(g.path) + '">' + esc(g.file) + "</div></td><td>" + raCell(g) + "</td><td>" + stateCell(g, there, will) + "</td>");
   }).join("");
   $("wii-sdout").hidden = !v.sdreport; $("wii-sdreport").textContent = v.sdreport;
-  const n = v.games.filter((g) => sel.wii.has(g.i) && selectable(g)).length, drive = $("wii-drive").value, sd = $("wii-sd").value;
-  go.disabled = busy || (!(n && drive) && !sd);
+  const sd = $("wii-sd").value;
+  const ips = st.ips || [], ipEl = $("wii-ip");
+  const dl = ips.map((a) => '<option value="' + esc(a) + '">').join("");
+  if ($("wii-ips").dataset.html !== dl) { $("wii-ips").innerHTML = dl; $("wii-ips").dataset.html = dl; }
+  if (!ipEl.dataset.init && (s.wii_ip || ips.length)) { ipEl.value = s.wii_ip || ips[0]; ipEl.dataset.init = "1"; }
+  const ip = ipEl.value.trim(), okIp = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.test(ip) && ip.split(".").every((x) => +x <= 255);
+  let ipwhy = !ip ? '<span class="dimt">This computer\'s address is used.</span>' : !okIp ? '<span class="bad">Not an address: four numbers, like 192.168.1.20.</span>'
+    : ips.includes(ip) ? '<span class="good">One of this computer\'s addresses.</span>' : '<span class="warn">Not one of this computer\'s addresses (' + esc(ips.join(", ") || "none found") + '): fine if Wiibora runs on another computer.</span>';
+  const tg = st.sd_target;
+  if (tg && sd) ipwhy += '<br><span class="' + (tg[0] === (ip || ips[0]) ? "dimt" : "warn") + '">The SD card sends to ' + esc(tg[0]) + " now" + (tg[0] === (ip || ips[0]) ? "." : ": press “Set up the SD card” to change it.") + "</span>";
+  else if (sd) ipwhy += '<br><span class="dimt">Wiibora is not on this SD card yet.</span>';
+  $("wii-ipwhy").innerHTML = ipwhy;
+  const n = v.games.filter((g) => sel.wii.has(g.i) && selectable(g)).length, drive = $("wii-drive").value;
+  go.disabled = busy || (!(n && drive) && !sd) || (sd && ip && !okIp);
   go.textContent = n && drive && sd ? `Put ${n} game${n === 1 ? "" : "s"} on the drive, then set up the SD card` : n && drive ? `Put ${n} game${n === 1 ? "" : "s"} on the drive` : sd ? "Set up the SD card for Wiibora" : "Set up";
-  go.onclick = () => post("/api/wii/install", { drive, sd, sel: [...sel.wii] }).then(kick).catch((e) => say(e.message));
+  go.onclick = () => post("/api/wii/install", { drive, sd, sel: [...sel.wii], ip }).then(kick).catch((e) => say(e.message));
   if (quiet()) say(!drive ? "Choose the USB drive with your games." : "Click a game for its details; tick games to get info and art for just those.");
 }
 $("wii-scan").onclick = () => { const src = $("wii-src").value.trim(); store.set("wii-src", src); auto.wii = false;
@@ -709,6 +726,7 @@ function renderN64(v, busy, go) {
   if (quiet()) say(!sd ? "Choose the SummerCart64's SD card." : "Click a game for its details; tick games to get info for just those.");
 }
 $("n64-folder").oninput = render;
+$("wii-ip").oninput = render;
 $("n64-scan").onclick = () => { const src = $("n64-src").value.trim(); auto.n64 = false;
   post("/api/n64/scan", { src, sd: $("n64-sd").value, folder: $("n64-folder").value }).then(kick).catch((e) => say(e.message)); };
 $("n64-meta").onclick = () => {

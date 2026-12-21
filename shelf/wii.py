@@ -467,12 +467,29 @@ def put_gameconfig(path, ids):
     open(path, "w", encoding="latin-1").write("\n".join(out) + "\n")
 
 
-def setup_sd(sd, drive):
+def sd_target(sd):
+    """(address, port) the Wiibora code on a card sends to, or None."""
+    try:
+        names = [n for n in os.listdir(os.path.join(sd, "codes")) if n.lower().endswith(".gct")]
+    except OSError:
+        return None
+    for n in names:
+        try:
+            b = open(os.path.join(sd, "codes", n), "rb").read()
+        except OSError:
+            continue
+        at = b.find(b"WBCF")
+        if at >= 0 and len(b) >= at + 12:
+            return socket.inet_ntoa(b[at + 4:at + 8]), struct.unpack(">I", b[at + 8:at + 12])[0]
+    return None
+
+
+def setup_sd(sd, drive, ip=""):
     report = []
     if not os.path.exists(os.path.join(sd, "apps", "usbloader_gx", "boot.dol")):
         report.append("USB Loader GX is not on this card (apps/usbloader_gx/boot.dol). Put it there "
                       "(from the Homebrew Channel's store or its GitHub releases).")
-    ip = common.my_ip()
+    ip = ip or common.my_ip()
     if not ip:
         report.append("Could not tell this computer's network address, so the SD card was not set up.")
         return "\n".join(report)
@@ -516,7 +533,7 @@ def setup_sd(sd, drive):
     return "\n".join(report)
 
 
-def install(drive, sd, sel):
+def install(drive, sd, sel, ip=""):
     games = STATE["games"]
     STATE.update(drive=drive, sd=sd, sdreport="")
     todo = []
@@ -542,7 +559,7 @@ def install(drive, sd, sel):
     if sd and not JOB.cancel.is_set():
         JOB.say("Setting up the SD card")
         try:
-            STATE["sdreport"] = setup_sd(sd, drive)
+            STATE["sdreport"] = setup_sd(sd, drive, ip)
         except Exception as e:
             STATE["sdreport"] = f"Setting up the SD card did not work: {e}"
     parts = []

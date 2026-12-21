@@ -266,6 +266,36 @@ def my_ip():
         s.close()
 
 
+def my_ips():
+    """This computer's IPv4 addresses on its networks, the one with the
+    default route first."""
+    out = []
+    first = my_ip()
+    if first:
+        out.append(first)
+    try:
+        for a in socket.gethostbyname_ex(socket.gethostname())[2]:
+            if a not in out:
+                out.append(a)
+    except OSError:
+        pass
+    if IS_MAC or not IS_WIN:
+        try:
+            txt = subprocess.run(["/sbin/ifconfig"] if os.path.exists("/sbin/ifconfig") else ["ip", "-4", "addr"],
+                                 capture_output=True, text=True, timeout=5).stdout
+            for a in re.findall(r"inet (?:addr:)?(\d+\.\d+\.\d+\.\d+)", txt):
+                if a not in out:
+                    out.append(a)
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return [a for a in out if not a.startswith("127.") and not a.startswith("169.254.")]
+
+
+def valid_ip(a):
+    p = (a or "").strip().split(".")
+    return len(p) == 4 and all(x.isdigit() and 0 <= int(x) <= 255 and str(int(x)) == x for x in p)
+
+
 def clean_name(title, keep_colon=False):
     """A title as a FAT file or folder name."""
     out = []

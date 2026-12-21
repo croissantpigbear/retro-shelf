@@ -35,6 +35,9 @@ def state(c):
         if c == "wii":
             st["library"] = wii.library_view()
             st["themes"] = []
+            st["ips"] = common.my_ips()
+            sd = wii.STATE["sd"] or wii.LIB["sd"] or s.get("wii_sd", "")
+            st["sd_target"] = wii.sd_target(sd) if sd and os.path.isdir(sd) else None
         elif c == "ps2":
             st["themes"] = _themes(c, ps2.STATE["root"])
         elif c == "n64":
@@ -110,8 +113,14 @@ def action(c, a, b):
                 check_folder(drive, "ulgx", "USB drive")
             if sd:
                 check_folder(sd, "fat32", "SD card")
-            common.update_settings(wii_drive=drive, wii_sd=sd)
-            return JOB.start(c, "Setting up", _then_library(wii.install, wii.open_library, drive, sd), drive, sd, sel)
+            ip = (b.get("ip") or "").strip()
+            if sd and ip and not common.valid_ip(ip):
+                raise RuntimeError(f"Not an address: {ip} (four numbers, like 192.168.1.20)")
+            common.update_settings(wii_drive=drive, wii_sd=sd, wii_ip=ip)
+            if drive:
+                return JOB.start(c, "Setting up", _then_library(wii.install, wii.open_library, drive, sd),
+                                 drive, sd, sel, ip)
+            return JOB.start(c, "Setting up", wii.install, drive, sd, sel, ip)
     elif c == "ps2":
         if a == "open":
             root = check_folder(b.get("root", "").strip(), "opl", "OPL folder")
