@@ -280,3 +280,40 @@ def library_view():
                     "on_card": bool(info), "ra": r.get("state"), "ra_note": g["ra_note"], "ra_game": r.get("game", 0)})
     out.sort(key=lambda x: x["title"].lower())
     return {"sd": LIB["sd"], "loaded": LIB["loaded"], "games": out}
+
+
+# ---------------------------------------------------------------- RetroAchievements' names
+
+def ra_plan(keys):
+    """ROM files that would take RA's title (the menu lists file names)."""
+    out = []
+    for g in LIB["games"]:
+        if keys and g["key"] not in keys:
+            continue
+        t = common.ra_title(g.get("ra"))
+        if not t:
+            continue
+        ext = os.path.splitext(g["file"])[1]
+        new = common.clean_name(t) + ext
+        if new != g["file"]:
+            out.append({"key": g["key"], "old": g["file"], "new": new})
+    return out
+
+
+def ra_apply(keys):
+    done, msgs = 0, []
+    plan = ra_plan(keys)
+    for i, p in enumerate(plan):
+        g = next(x for x in LIB["games"] if x["key"] == p["key"])
+        dst = os.path.join(os.path.dirname(g["path"]), p["new"])
+        JOB.say(f"Renaming {p['old']}", i, len(plan))
+        if os.path.exists(dst) and os.path.normcase(dst) != os.path.normcase(g["path"]):
+            msgs.append(f"{p['new']} is already there")
+            continue
+        try:
+            os.rename(g["path"], dst)
+            done += 1
+        except OSError as e:
+            msgs.append(f"{p['old']}: {e}")
+    return f"Renamed {done} ROM{'s' if done != 1 else ''} to RetroAchievements' names." + \
+        (" Not renamed: " + "; ".join(msgs[:3]) if msgs else "")

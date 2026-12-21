@@ -603,3 +603,31 @@ def fetch_art(keys, kinds, replace):
             got += 1
     return f"{got} picture{'s' if got != 1 else ''} put in ART" + (f"; {missing} not found online" if missing else "") + \
         ". In OPL, turn on Display settings, Display covers."
+
+
+# ---------------------------------------------------------------- RetroAchievements' names
+
+def ra_plan(keys):
+    """[(key, old, new)]: games whose OPL name would become RA's title."""
+    out = []
+    for g in _pick(keys):
+        t = common.ra_title(g.get("ra"))
+        new = opl_name(t) if t else ""
+        if new and new != g["name"]:
+            out.append({"key": g["key"], "old": g["name"], "new": new})
+    return out
+
+
+def ra_apply(keys):
+    done, msgs = 0, []
+    plan = ra_plan(keys)
+    for i, p in enumerate(plan):
+        JOB.say(f"Renaming {p['old']}", i, len(plan))
+        try:
+            rename(p["key"], p["new"])
+            done += 1
+        except RuntimeError as e:
+            msgs.append(f"{p['old']}: {e}")
+    return f"Renamed {done} game{'s' if done != 1 else ''} to RetroAchievements' names." + \
+        (" Not renamed: " + "; ".join(msgs[:3]) + ("…" if len(msgs) > 3 else "") if msgs else "") + \
+        (" In OPL, press Select to refresh the list." if done else "")

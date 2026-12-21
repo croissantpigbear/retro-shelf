@@ -299,3 +299,30 @@ def library_view():
                     "fields": info.get("fields", []) + [["Folder", g["dir"]]],
                     "ra": r.get("state"), "ra_note": g["ra_note"], "ra_game": r.get("game", 0)})
     return {"sd": LIB["sd"], "loaded": LIB["loaded"], "note": LIB["note"], "games": out}
+
+
+# ---------------------------------------------------------------- RetroAchievements' names
+
+def ra_plan(keys):
+    """Games whose name.txt would take RA's title (openMenu lists games by
+    it, once GD MENU Card Manager saves)."""
+    out = []
+    for g in LIB["games"]:
+        if keys and g["key"] not in keys:
+            continue
+        t = common.ra_title(g.get("ra"))
+        if t and t != g["name"]:
+            out.append({"key": g["key"], "old": g["name"] or f"folder {g['dir']}", "new": t})
+    return out
+
+
+def ra_apply(keys):
+    plan = ra_plan(keys)
+    for i, p in enumerate(plan):
+        g = next(x for x in LIB["games"] if x["key"] == p["key"])
+        JOB.say(f"Renaming {p['old']}", i, len(plan))
+        with open(os.path.join(LIB["sd"], g["dir"], "name.txt"), "w", encoding="utf-8") as f:
+            f.write(p["new"])
+    n = len(plan)
+    return f"Renamed {n} game{'s' if n != 1 else ''} to RetroAchievements' names." + \
+        (" Press Save Changes in GD MENU Card Manager so openMenu shows them." if n else "")

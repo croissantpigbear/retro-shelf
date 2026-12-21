@@ -156,7 +156,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
     </section>
     <section id="wii-libsec" hidden>
       <div class="head"><h2><b>2</b>On the drive <span class="n dimt" id="wii-libn"></span></h2>
-        <div class="row"><input type="text" id="wii-find" placeholder="Find" style="width:170px"><button class="small" data-lall="wii">Select all</button><button class="small" data-lnone="wii">Select none</button><button class="small go" id="wii-art">Get info &amp; art…</button></div></div>
+        <div class="row"><input type="text" id="wii-find" placeholder="Find" style="width:170px"><button class="small" data-lall="wii">Select all</button><button class="small" data-lnone="wii">Select none</button><button class="small" data-ranames="wii">Name as RetroAchievements…</button><button class="small go" id="wii-art">Get info &amp; art…</button></div></div>
       <div class="grid" id="wii-grid"></div>
       <div class="empty" id="wii-libempty" hidden>No games on this drive yet: add some below.</div>
       <div class="note" id="wii-libnote"></div>
@@ -189,7 +189,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
       <div class="head"><h2><b>2</b>Library <span class="n dimt" id="ps2-count"></span></h2>
         <div class="row"><input type="text" id="ps2-find" placeholder="Find" style="width:170px"><button class="small" data-lall="ps2">Select all</button><button class="small" data-lnone="ps2">Select none</button></div></div>
       <div class="row" style="margin-bottom:12px">
-        <button class="small go" id="ps2-artbtn">Get art…</button><button class="small" id="ps2-fetch">Fetch info…</button><button class="small" id="ps2-redump">Check Redump…</button><button class="small" id="ps2-compress">Compress…</button>
+        <button class="small go" id="ps2-artbtn">Get art…</button><button class="small" data-ranames="ps2">Name as RetroAchievements…</button><button class="small" id="ps2-fetch">Fetch info…</button><button class="small" id="ps2-redump">Check Redump…</button><button class="small" id="ps2-compress">Compress…</button>
         <span class="meta" id="ps2-scope"></span>
       </div>
       <div class="grid" id="ps2-grid"></div>
@@ -219,7 +219,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
     </section>
     <section id="n64-libsec" hidden>
       <div class="head"><h2><b>2</b>On the card <span class="n dimt" id="n64-libn"></span></h2>
-        <div class="row"><input type="text" id="n64-find" placeholder="Find" style="width:170px"><button class="small" data-lall="n64">Select all</button><button class="small" data-lnone="n64">Select none</button><button class="small go" id="n64-meta">Get info &amp; box art…</button></div></div>
+        <div class="row"><input type="text" id="n64-find" placeholder="Find" style="width:170px"><button class="small" data-lall="n64">Select all</button><button class="small" data-lnone="n64">Select none</button><button class="small" data-ranames="n64">Name as RetroAchievements…</button><button class="small go" id="n64-meta">Get info &amp; box art…</button></div></div>
       <div class="grid" id="n64-grid"></div>
       <div class="empty" id="n64-libempty" hidden>No ROMs on this card yet: add some below.</div>
     </section>
@@ -255,7 +255,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
     </section>
     <section id="dc-libsec" hidden>
       <div class="head"><h2><b>2</b>On the card <span class="n dimt" id="dc-libn"></span></h2>
-        <div class="row"><input type="text" id="dc-find" placeholder="Find" style="width:170px"><button class="small go" id="dc-om">Update openMenu's art &amp; info</button></div></div>
+        <div class="row"><input type="text" id="dc-find" placeholder="Find" style="width:170px"><button class="small" data-ranames="dc">Name as RetroAchievements…</button><button class="small go" id="dc-om">Update openMenu's art &amp; info</button></div></div>
       <div class="grid" id="dc-grid"></div>
       <div class="empty" id="dc-libempty" hidden>No games on this card yet: add some below.</div>
       <div class="note" id="dc-libnote"></div>
@@ -489,6 +489,25 @@ document.addEventListener("click", (e) => {
   const d = document.createElement("div"); d.id = "zoom"; d.innerHTML = '<img src="' + esc(z.src) + '">'; d.onclick = () => d.remove(); document.body.appendChild(d);
 });
 
+// ---------------------------------------------------------- RetroAchievements' names
+const RA_WHERE = {
+  wii: "Renames each game's folder on the drive (wbfs/Title [ID6]). USB Loader GX itself lists games by GameTDB's titles.",
+  ps2: "Renames each game's file, the name OPL lists it under. Settings, art and memory cards stay: OPL keeps them by game ID.",
+  n64: "Renames each ROM file on the card, the name the menu lists.",
+  dc: "Writes RetroAchievements' title into each game's name.txt; press Save Changes in GD MENU Card Manager so openMenu shows them.",
+};
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-ranames]"); if (!b) return;
+  const c = b.dataset.ranames, keys = [...lsel[c]];
+  let r; try { r = await post("/api/" + c + "/ra_plan", { keys }); } catch (x) { return say(x.message); }
+  const scope = keys.length ? `the ${keys.length} ticked game${keys.length === 1 ? "" : "s"}` : "every game";
+  if (!r.plan.length) return say(`Nothing to rename: ${scope} already use RetroAchievements' names, or RetroAchievements doesn't know them.`);
+  const rows = r.plan.map((p) => "<tr><td>" + esc(p.old) + '</td><td class="dimt">→</td><td class="t">' + esc(p.new) + "</td></tr>").join("");
+  form("Name as RetroAchievements", RA_WHERE[c] + " Only games RetroAchievements recognises are renamed.",
+    '<div style="max-height:46vh;overflow:auto"><table>' + rows + "</table></div>", `Rename ${r.plan.length}`,
+    () => post("/api/" + c + "/ra_names", { keys }).then(kick));
+});
+
 // ---------------------------------------------------------- themes
 function renderThemes(c, el, canInstall, why) {
   const list = st.themes || [];
@@ -557,6 +576,7 @@ function renderWii(v, busy, go) {
   $("wii-libempty").hidden = !(lib.loaded && !lib.games.length);
   $("wii-libnote").textContent = lib.note || (lib.loaded && !$("wii-sd").value ? "Choose the SD card to see and add the art USB Loader GX shows." : "");
   $("wii-art").disabled = busy || !lib.games.length;
+  document.querySelectorAll("button[data-ranames]").forEach((b) => b.disabled = busy || !libGames(b.dataset.ranames).length);
   if (!$("wii-src").value) $("wii-src").value = v.src || s.wii_src || "";
   $("wii-tools").innerHTML = tools();
   if (!auto.wii && v.scanned && !busy) { sel.wii = new Set(v.games.filter(selectable).map((g) => g.i)); auto.wii = true; }
@@ -623,6 +643,7 @@ function renderPs2(v, busy, go) {
   const n = lsel.ps2.size;
   $("ps2-scope").textContent = n ? `These act on the ${n} ticked game${n === 1 ? "" : "s"}.` : "These act on every game; tick some to narrow it.";
   ["ps2-fetch", "ps2-redump", "ps2-compress", "ps2-artbtn"].forEach((id) => $(id).disabled = busy || !v.games.length);
+  document.querySelectorAll("button[data-ranames]").forEach((b) => b.disabled = busy || !libGames(b.dataset.ranames).length);
   $("ps2-inc").hidden = !v.scanned && !v.incoming.length;
   $("ps2-inempty").hidden = !(v.scanned && !v.incoming.length);
   if (v.incoming.length && !$("ps2-add").dataset.opened) { $("ps2-add").open = true; $("ps2-add").dataset.opened = "1"; }
@@ -707,6 +728,7 @@ function renderN64(v, busy, go) {
   libHeader("n64", lib, "ROM");
   renderGrid("n64", true);
   $("n64-libempty").hidden = !(lib.loaded && !lib.games.length);
+  document.querySelectorAll("button[data-ranames]").forEach((b) => b.disabled = busy || !libGames(b.dataset.ranames).length);
   $("n64-meta").disabled = busy || !lib.games.length;
   if (!$("n64-src").value) $("n64-src").value = v.src || s.n64_src || "";
   if (!$("n64-folder").dataset.init) { $("n64-folder").value = v.folder || s.n64_folder || "N64"; $("n64-folder").dataset.init = "1"; }
@@ -749,6 +771,7 @@ function renderDc(v, busy, go) {
   renderGrid("dc", true);
   $("dc-libempty").hidden = !(lib.loaded && !lib.games.length);
   $("dc-libnote").textContent = lib.note || "";
+  document.querySelectorAll("button[data-ranames]").forEach((b) => b.disabled = busy || !libGames(b.dataset.ranames).length);
   $("dc-om").disabled = busy || !st.gdmcm.found;
   if (!$("dc-src").value) $("dc-src").value = v.src || s.dc_src || "";
   if (!auto.dc && v.scanned && !busy) { sel.dc = new Set(v.games.filter(selectable).map((g) => g.i)); auto.dc = true; }

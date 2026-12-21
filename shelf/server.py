@@ -87,6 +87,15 @@ def action(c, a, b):
         if JOB.busy():
             raise RuntimeError("Wait for the running job to finish.")
         return {"msg": themes.install(c, b.get("id", ""), target)}
+    if a in ("ra_plan", "ra_names"):
+        mod = {"wii": wii, "ps2": ps2, "n64": n64, "dc": dc}[c]
+        if a == "ra_plan":
+            return {"plan": mod.ra_plan(keys)}
+        if c == "ps2":
+            return JOB.start(c, "Renaming", mod.ra_apply, keys)
+        lib = {"wii": lambda: wii.open_library(wii.LIB["drive"], wii.LIB["sd"]),
+               "n64": lambda: n64.open_library(n64.LIB["sd"]), "dc": lambda: dc.open_library(dc.LIB["sd"])}[c]
+        return JOB.start(c, "Renaming", _then_library(mod.ra_apply, lib), keys)
     if c == "wii":
         if a == "library":
             drive, sd = b.get("drive", ""), b.get("sd", "")

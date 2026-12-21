@@ -728,3 +728,45 @@ def library_view():
                     "ra": r.get("state"), "ra_note": g.get("ra_note", ""), "ra_game": r.get("game", 0)})
     out.sort(key=lambda x: x["title"].lower())
     return {"drive": LIB["drive"], "sd": LIB["sd"], "loaded": LIB["loaded"], "note": LIB["note"], "games": out}
+
+
+# ---------------------------------------------------------------- RetroAchievements' names
+
+def ra_plan(keys):
+    """Game folders (wbfs/Title [ID6]) that would take RA's title. USB
+    Loader GX lists games by GameTDB's titles; the folder is what you see
+    on the drive."""
+    out = []
+    for g in LIB["games"]:
+        if keys and g["key"] not in keys:
+            continue
+        t = common.ra_title(g.get("ra"))
+        if not t:
+            continue
+        d = os.path.dirname(g["path"])
+        if os.path.normpath(d) == os.path.normpath(os.path.join(LIB["drive"], "wbfs")):
+            continue                      # a loose file, not in a game folder
+        new = f"{common.clean_name(t)} [{g['id']}]"
+        if new != os.path.basename(d):
+            out.append({"key": g["key"], "old": os.path.basename(d), "new": new})
+    return out
+
+
+def ra_apply(keys):
+    done, msgs = 0, []
+    plan = ra_plan(keys)
+    for i, p in enumerate(plan):
+        g = next(x for x in LIB["games"] if x["key"] == p["key"])
+        d = os.path.dirname(g["path"])
+        dst = os.path.join(os.path.dirname(d), p["new"])
+        JOB.say(f"Renaming {p['old']}", i, len(plan))
+        if os.path.exists(dst) and os.path.normcase(dst) != os.path.normcase(d):
+            msgs.append(f"{p['new']} is already there")
+            continue
+        try:
+            os.rename(d, dst)
+            done += 1
+        except OSError as e:
+            msgs.append(f"{p['old']}: {e}")
+    return f"Renamed {done} game folder{'s' if done != 1 else ''} to RetroAchievements' names." + \
+        (" Not renamed: " + "; ".join(msgs[:3]) if msgs else "")

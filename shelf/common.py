@@ -417,3 +417,11 @@ def cached_hash(console, path, fn):
         c[path] = [st.st_size, int(st.st_mtime), h]
         save_json(name, c)
     return h
+
+
+def ra_title(r):
+    """RetroAchievements' title for a game it recognised (this dump, or
+    the same game in another version), else ''."""
+    if r and r.get("state") in ("supported", "picked", "other") and r.get("game"):
+        return re.sub(r"\s*\[Subset - .*\]$", "", r.get("title") or "").strip()
+    return ""
