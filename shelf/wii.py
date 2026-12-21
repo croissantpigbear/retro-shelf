@@ -81,7 +81,14 @@ def probe(path):
 
 
 def folder_name(g):
-    return f"{common.clean_name(g.get('ra_title') or g['title']) or g['id']} [{g['id']}]"
+    title = g.get("ra_title") or ""
+    if not title:
+        try:
+            from . import meta
+            title = meta.wiitdb().get(g["id"], {}).get("title", "")
+        except Exception:
+            title = ""
+    return f"{common.clean_name(title or g['title']) or g['id']} [{g['id']}]"
 
 
 def find_on_drive(g, drive):
@@ -563,3 +570,144 @@ def view():
                       "ra_game": g["ra"].get("game", 0)})
     return {"src": STATE["src"], "drive": STATE["drive"], "sd": STATE["sd"], "scanned": STATE["scanned"],
             "sdreport": STATE["sdreport"], "games": out}
+
+
+# ---------------------------------------------------------------- what is on the drive
+
+from . import meta  # noqa: E402
+
+LIB = {"drive": "", "sd": "", "games": [], "loaded": False, "note": ""}
+ULGX_ART = {"cover3D": "images", "cover": "images/2D", "full": "images/full", "disc": "images/disc"}
+
+
+def _drive_games(drive):
+    out = []
+    for sub, kind in (("wbfs", "Wii"), ("games", "GameCube")):
+        base = os.path.join(drive, sub)
+        try:
+            names = sorted(os.listdir(base), key=str.lower)
+        except OSError:
+            continue
+        for n in names:
+            if n.startswith("."):
+                continue
+            p = os.path.join(base, n)
+            files = []
+            if os.path.isdir(p):
+                files = [os.path.join(p, f) for f in sorted(os.listdir(p))
+                         if not f.startswith(".") and f.lower().endswith((".wbfs", ".iso", ".gcm", ".ciso"))]
+            elif n.lower().endswith((".wbfs", ".iso")):
+                files = [p]
+            for f in files:
+                g = probe(f)
+                if g:
+                    g["folder"] = os.path.relpath(f, drive)
+                    out.append(g)
+    return out
+
+
+def sd_art(sd, gid, kinds=("cover", "cover3D", "full", "disc")):
+    """{kind: path} of the art USB Loader GX has on the card for a game."""
+    out = {}
+    if sd:
+        for k in kinds:
+            p = os.path.join(sd, "apps", "usbloader_gx", ULGX_ART[k], gid + ".png")
+            if os.path.exists(p):
+                out[k] = p
+    return out
+
+
+def _cached_cover(gid):
+    d = meta.cache_dir("wii-art")
+    for lang in meta.GAMETDB_LANG.get(gid[3], ["EN"]) + ["EN", "US", "other"]:
+        p = os.path.join(d, f"cover-{lang}-{gid}.png")
+        if os.path.exists(p):
+            return p
+    return ""
+
+
+def open_library(drive, sd):
+    LIB.update(drive=drive, sd=sd, games=[], loaded=False, note="")
+    JOB.say("Reading the drive")
+    games = _drive_games(drive)
+    try:
+        JOB.say("Getting GameTDB's game list (once a week, about 2 MB)")
+        db = meta.wiitdb()
+    except OSError as e:
+        db, LIB["note"] = {}, f"No game info: {e}"
+    for g in games:
+        info = db.get(g["id"], {})
+        g["info"] = info
+        g["key"] = g["folder"]
+    LIB["games"] = games
+    for i, g in enumerate(games):
+        if JOB.cancel.is_set():
+            break
+        g["ra"] = {"state": "checking"}
+        if g["kind"] == "Wii":
+            JOB.say(f"Checking {g['info'].get('title') or g['title']}", i, len(games))
+            g["hash"] = common.cached_hash("wii", g["path"], rahash.wii)
+        check_ra(g)
+    LIB["loaded"] = True
+    n = len(games)
+    return f"{n} game{'s' if n != 1 else ''} on the drive."
+
+
+def fetch_art(keys, kinds, info, replace):
+    sd = LIB["sd"]
+    if not sd:
+        raise RuntimeError("Choose the SD card: USB Loader GX keeps its art and game info there.")
+    games = [g for g in LIB["games"] if not keys or g["key"] in keys]
+    base = os.path.join(sd, "apps", "usbloader_gx")
+    os.makedirs(base, exist_ok=True)
+    msgs = []
+    if info:
+        JOB.say("Getting GameTDB's game list")
+        meta.wiitdb(fresh=True)
+        import zipfile
+        with zipfile.ZipFile(meta.wiitdb_path()) as z:
+            name = next(n for n in z.namelist() if n.endswith(".xml"))
+            with z.open(name) as f, open(os.path.join(base, "wiitdb.xml"), "wb") as o:
+                shutil.copyfileobj(f, o)
+        for g in LIB["games"]:
+            g["info"] = meta.wiitdb().get(g["id"], {})
+        msgs.append("game info (wiitdb.xml) updated")
+    got = missing = 0
+    for i, g in enumerate(games):
+        if JOB.cancel.is_set():
+            break
+        JOB.say(f"Art for {g['info'].get('title') or g['title']}", i, len(games))
+        for k in kinds:
+            dst = os.path.join(base, ULGX_ART[k], g["id"] + ".png")
+            if os.path.exists(dst) and not replace:
+                continue
+            try:
+                src = meta.gametdb_art(g["id"], k)
+            except OSError as e:
+                raise RuntimeError(str(e))
+            if not src:
+                missing += 1
+                continue
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copyfile(src, dst)
+            got += 1
+    msgs.append(f"{got} picture{'s' if got != 1 else ''} put on the card" +
+                (f", {missing} GameTDB doesn't have" if missing else ""))
+    return "Done: " + "; ".join(msgs) + "."
+
+
+def library_view():
+    out = []
+    for g in LIB["games"]:
+        info = g.get("info") or {}
+        art = sd_art(LIB["sd"], g["id"])
+        cover = art.get("cover") or art.get("cover3D") or _cached_cover(g["id"])
+        r = g.get("ra", {})
+        out.append({"key": g["key"], "id": g["id"], "kind": g["kind"], "title": info.get("title") or g["title"],
+                    "sub": " · ".join(x for x in (g["id"], g["kind"], g["fmt"], common.human(g["size"])) if x),
+                    "cover": common.img(cover), "synopsis": info.get("synopsis", ""),
+                    "fields": meta.wii_fields(info) + [["File", g["folder"]]],
+                    "art": {k: bool(v) for k, v in art.items()},
+                    "ra": r.get("state"), "ra_note": g.get("ra_note", ""), "ra_game": r.get("game", 0)})
+    out.sort(key=lambda x: x["title"].lower())
+    return {"drive": LIB["drive"], "sd": LIB["sd"], "loaded": LIB["loaded"], "note": LIB["note"], "games": out}

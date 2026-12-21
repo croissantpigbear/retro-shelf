@@ -223,3 +223,79 @@ def view():
     has_menu = any(c["menu"] for c in STATE["card"])
     return {"src": STATE["src"], "sd": STATE["sd"], "games": games, "scanned": STATE["scanned"],
             "card": [c for c in STATE["card"] if not c["menu"]], "has_menu": has_menu}
+
+
+# ---------------------------------------------------------------- what is on the card
+
+from . import meta, themes  # noqa: E402
+
+LIB = {"sd": "", "games": [], "loaded": False, "note": ""}
+
+
+def open_library(sd):
+    LIB.update(sd=sd, games=[], loaded=False, note="")
+    games = []
+    cards = [c for c in card_games(sd) if not c["menu"]]
+    for i, c in enumerate(cards):
+        if JOB.cancel.is_set():
+            break
+        d = os.path.join(sd, c["dir"])
+        JOB.say(f"Checking {c['title'] or c['dir']}", i, len(cards))
+        gdi = os.path.join(d, "disc.gdi")
+        serial = ""
+        try:
+            serial = open(os.path.join(d, "serial.txt"), encoding="utf-8").read().strip()
+        except OSError:
+            pass
+        g = {"key": c["dir"], "dir": c["dir"], "name": c["title"], "product": serial or c["product"],
+             "fmt": "GDI" if os.path.exists(gdi) else ("CDI" if os.path.exists(os.path.join(d, "disc.cdi")) else "?"),
+             "size": sum(os.path.getsize(os.path.join(d, f)) for f in os.listdir(d))}
+        g["hash"] = common.cached_hash("dc", gdi, rahash.dreamcast) if g["fmt"] == "GDI" else ""
+        try:
+            g["info"] = meta.dc_info(g["product"]) or {}
+        except OSError as e:
+            g["info"], LIB["note"] = {}, f"No game info: {e}"
+        if g["fmt"] == "GDI":
+            r = ra.check("dc", g["hash"], titles=[g["name"], g["info"].get("title", "")])
+            note = ra.note(r)
+        else:
+            r, note = {"state": "cdi", "game": 0}, "CDI images can't be checked"
+        g["ra"], g["ra_note"] = r, note
+        games.append(g)
+        LIB["games"] = games
+    LIB["games"], LIB["loaded"] = games, True
+    return f"{len(games)} game{'s' if len(games) != 1 else ''} on the card."
+
+
+def update_openmenu(gdmcm):
+    md = themes.gdmcm_theme_dir(gdmcm)
+    if not md:
+        raise RuntimeError("Choose GD MENU Card Manager's folder first (the one with tools/openMenu inside).")
+    for i, (name, url) in enumerate(meta.OM_DATS):
+        if JOB.cancel.is_set():
+            break
+        JOB.say(f"Downloading {name} (box art and info for openMenu)", i, len(meta.OM_DATS))
+        data = meta.get(url, timeout=300)
+        if not data:
+            raise RuntimeError(f"{name} is not on its release page")
+        dst = os.path.join(md, name)
+        if os.path.exists(dst) and not os.path.exists(dst + ".before-retro-shelf"):
+            shutil.copyfile(dst, dst + ".before-retro-shelf")
+        with open(dst + ".tmp", "wb") as f:
+            f.write(data)
+        os.replace(dst + ".tmp", dst)
+    return ("openMenu's box art and info (BOX.DAT, ICON.DAT, META.DAT) are in GD MENU Card Manager. Press Save "
+            "Changes there with the GDEMU card in to put them on the card.")
+
+
+def library_view():
+    out = []
+    for g in LIB["games"]:
+        info, r = g.get("info") or {}, g["ra"]
+        title = (r.get("title") if r.get("state") == "supported" else "") or g["name"] or info.get("title") or g["dir"]
+        out.append({"key": g["key"], "title": title, "sub": " · ".join(x for x in (f"folder {g['dir']}", g["product"],
+                                                                                  g["fmt"], common.human(g["size"])) if x),
+                    "cover": common.img(info.get("cover", "")), "synopsis": info.get("synopsis", ""),
+                    "fields": info.get("fields", []) + [["Folder", g["dir"]]],
+                    "ra": r.get("state"), "ra_note": g["ra_note"], "ra_game": r.get("game", 0)})
+    return {"sd": LIB["sd"], "loaded": LIB["loaded"], "note": LIB["note"], "games": out}

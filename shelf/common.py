@@ -344,3 +344,46 @@ class Job:
 
 
 JOB = Job()
+
+
+# ---------------------------------------------------------------- images and cached hashes
+
+import urllib.parse as _up
+
+IMAGES = set()
+
+
+def img(path):
+    """A URL the page can show the image at (only images handed out here are served)."""
+    if not path or not os.path.isfile(path):
+        return ""
+    p = os.path.abspath(path)
+    IMAGES.add(p)
+    return "/api/img?p=" + _up.quote(p) + "&t=" + str(int(os.path.getmtime(p)))
+
+
+_hash_lock = threading.Lock()
+
+
+def cached_hash(console, path, fn):
+    """A RetroAchievements hash, kept per file (size and time) so a drive
+    reads quickly the second time."""
+    try:
+        st = os.stat(path)
+    except OSError:
+        return ""
+    name = f"hashes-{console}.json"
+    with _hash_lock:
+        c = load_json(name)
+        hit = c.get(path)
+        if hit and hit[0] == st.st_size and hit[1] == int(st.st_mtime):
+            return hit[2]
+    try:
+        h = fn(path) or ""
+    except Exception:
+        h = ""
+    with _hash_lock:
+        c = load_json(name)
+        c[path] = [st.st_size, int(st.st_mtime), h]
+        save_json(name, c)
+    return h

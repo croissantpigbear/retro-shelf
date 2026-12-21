@@ -193,3 +193,90 @@ def view():
         menu = "present" if os.path.exists(p) else "missing"
     return {"src": STATE["src"], "sd": STATE["sd"], "folder": STATE["folder"], "games": games,
             "scanned": STATE["scanned"], "report": STATE["report"], "menu": menu, "menu_local": find_menu()}
+
+
+# ---------------------------------------------------------------- what is on the card
+
+from . import meta  # noqa: E402
+
+LIB = {"sd": "", "games": [], "loaded": False}
+
+
+def _card_meta_dir(sd, code):
+    for c in ([code] + ([code[:3] + "E"] if len(code) == 4 and code[3] != "E" else [])):
+        d = os.path.join(sd, "menu", "metadata", *c)
+        if os.path.exists(os.path.join(d, "metadata.ini")):
+            return d
+    return ""
+
+
+def open_library(sd):
+    LIB.update(sd=sd, games=[], loaded=False)
+    found = []
+    for root, dirs, files in os.walk(sd):
+        rel = os.path.relpath(root, sd)
+        dirs[:] = sorted(d for d in dirs if not d.startswith(".") and not (rel == "." and d.lower() == "menu"))
+        if rel.count(os.sep) >= 4:
+            dirs[:] = []
+        found += [os.path.join(root, f) for f in sorted(files, key=str.lower)
+                  if f.lower().endswith(EXTS) and not f.startswith(".") and not (rel == "." and f == "sc64menu.n64")]
+    games = []
+    for i, p in enumerate(found):
+        if JOB.cancel.is_set():
+            break
+        g = probe(p)
+        if not g:
+            continue
+        JOB.say(f"Checking {g['file']}", i, len(found))
+        g["key"] = os.path.relpath(p, sd)
+        g["hash"] = common.cached_hash("n64", p, rahash.n64)
+        r = ra.check("n64", g["hash"], titles=[_clean_stem(os.path.splitext(g["file"])[0]), g["title"]])
+        g["ra"], g["ra_note"] = r, ra.note(r)
+        games.append(g)
+        LIB["games"] = games
+    LIB["games"], LIB["loaded"] = games, True
+    return f"{len(games)} ROM{'s' if len(games) != 1 else ''} on the card."
+
+
+def fetch_meta(keys, replace):
+    sd = LIB["sd"]
+    games = [g for g in LIB["games"] if not keys or g["key"] in keys]
+    got = missing = 0
+    for i, g in enumerate(games):
+        if JOB.cancel.is_set():
+            break
+        JOB.say(f"Info and box art for {g['title'] or g['file']}", i, len(games))
+        if _card_meta_dir(sd, g["code"]) and not replace:
+            continue
+        try:
+            src = meta.n64_meta(g["code"])
+        except OSError as e:
+            raise RuntimeError(str(e))
+        if not src:
+            missing += 1
+            continue
+        code = "".join(src.replace("\\", "/").split("/")[-4:])
+        dst = os.path.join(sd, "menu", "metadata", *code)
+        os.makedirs(dst, exist_ok=True)
+        for f in os.listdir(src):
+            if not f.startswith("."):
+                shutil.copyfile(os.path.join(src, f), os.path.join(dst, f))
+        got += 1
+    return f"Info and box art for {got} game{'s' if got != 1 else ''} put in menu/metadata" + \
+        (f"; {missing} not in the menu's database" if missing else "") + "."
+
+
+def library_view():
+    out = []
+    for g in LIB["games"]:
+        info = meta.read_n64_folder(_card_meta_dir(LIB["sd"], g["code"])) or {}
+        cached = info or meta.read_n64_folder(os.path.join(meta.cache_dir("n64-meta"), *g["code"])) or {}
+        r = g["ra"]
+        title = (r.get("title") if r.get("state") == "supported" else "") or \
+            _clean_stem(os.path.splitext(g["file"])[0]) or re.sub(r"\s*\(.*$", "", info.get("title", "")).strip()
+        out.append({"key": g["key"], "title": title, "sub": " · ".join((g["code"], g["kind"], common.human(g["size"]))),
+                    "cover": common.img((info or cached).get("cover", "")), "synopsis": (info or cached).get("synopsis", ""),
+                    "fields": (info or cached).get("fields", []) + [["File", g["key"]]],
+                    "on_card": bool(info), "ra": r.get("state"), "ra_note": g["ra_note"], "ra_game": r.get("game", 0)})
+    out.sort(key=lambda x: x["title"].lower())
+    return {"sd": LIB["sd"], "loaded": LIB["loaded"], "games": out}

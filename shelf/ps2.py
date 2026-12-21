@@ -508,7 +508,12 @@ def add_games(sel, fetch):
     background_ids(todo)
     msg = f"Added {len(added)} game{'s' if len(added) != 1 else ''}."
     if fetch and added and not JOB.cancel.is_set():
-        msg += " " + fetch_info([g["key"] for g in todo], "en", False, ("opl", "libretro", "redump"))
+        keys = [g["key"] for g in todo]
+        try:
+            msg += " " + fetch_info(keys, "en", False, ("opl", "libretro", "redump"))
+            msg += " " + fetch_art(keys, ["COV", "SCR"], False)
+        except Exception as e:
+            msg += f" Info and art could not be fetched: {e}"
     for it in STATE["incoming"]:
         it["there"] = it["there"] or it["state"] == "done"
     return msg
@@ -523,9 +528,78 @@ def view():
                     "gid": g["gid"] or "", "info": g["info"], "redump": rd.get("state") or "",
                     "redump_text": rd.get("text", ""), "redump_detail": rd.get("detail", ""),
                     "ra": g["ra"].get("state"), "ra_game": g["ra"].get("game", 0), "ra_note": g["ra_note"],
-                    "iso": bool(g["iso"]), "zso": any(f.lower().endswith(".zso") for f in g["files"])})
+                    "iso": bool(g["iso"]), "zso": any(f.lower().endswith(".zso") for f in g["files"])} | details(g))
     inc = [{k: it.get(k) for k in ("i", "file", "path", "gid", "name", "size", "cd", "kind", "there", "dup", "state",
                                    "note", "done", "total", "ra_note")} | {"ra": it["ra"].get("state"),
                                                                            "ra_game": it["ra"].get("game", 0)}
            for it in STATE["incoming"]]
     return {"root": STATE["root"], "games": out, "src": STATE["src"], "incoming": inc, "scanned": STATE["scanned"]}
+
+
+# ---------------------------------------------------------------- art and details
+
+from . import meta  # noqa: E402
+
+ART_KINDS = {"COV": ("Front cover", (140, 200)), "SCR": ("Screenshot", (250, 188)), "SCR2": ("Title screen", (250, 188))}
+
+
+def art_path(gid, kind):
+    for ext in (".jpg", ".png"):
+        p = os.path.join(STATE["root"], "ART", f"{gid}_{kind}{ext}")
+        if os.path.exists(p):
+            return p
+    return ""
+
+
+def details(g):
+    """Cover, description and info fields for the page."""
+    info = game_info.load_info(STATE["root"], g["gid"]) if g.get("gid") else {}
+    f = []
+    if info.get("Developer") or info.get("Publisher"):
+        f.append(["Made by", " / ".join(x for x in (info.get("Developer"), info.get("Publisher")) if x)])
+    for k, label in (("Release", "Released"), ("Genre", "Genre"), ("PlayersText", "Players"), ("RatingText", "Rating")):
+        if info.get(k):
+            f.append([label, info[k] + ("/5" if k == "RatingText" else "")])
+    f.append(["File", f"{g['sub']}/{g['files'][0]}" if g["files"] else ""])
+    art = {k: bool(art_path(g["gid"], k)) for k in ART_KINDS} if g.get("gid") else {}
+    return {"cover": common.img(art_path(g["gid"], "COV")) if g.get("gid") else "",
+            "synopsis": info.get("Description", ""), "fields": f, "art": art,
+            "shots": [common.img(art_path(g["gid"], k)) for k in ("SCR", "SCR2") if g.get("gid") and art_path(g["gid"], k)]}
+
+
+def fetch_art(keys, kinds, replace):
+    games = [g for g in _pick(keys) if g.get("gid")]
+    if not games:
+        return "No games with a game ID to get art for."
+    names = {}
+    if any(k != "COV" for k in kinds):
+        JOB.say("Downloading Redump's list (once a week, about 4 MB)…")
+        try:
+            db = game_info.redump_db()
+            names = {gid: discs[0]["name"] for gid, discs in db["by_id"].items() if discs}
+        except OSError:
+            pass
+    art_dir = os.path.join(STATE["root"], "ART")
+    os.makedirs(art_dir, exist_ok=True)
+    got = missing = 0
+    for i, g in enumerate(games):
+        if JOB.cancel.is_set():
+            break
+        JOB.say(f"Art for {g['name']}", i, len(games))
+        for k in kinds:
+            have = art_path(g["gid"], k)
+            if have and not replace:
+                continue
+            try:
+                src = meta.ps2_art(g["gid"], names.get(g["gid"], ""), k)
+            except OSError as e:
+                raise RuntimeError(str(e))
+            if not src:
+                missing += 1
+                continue
+            if have:
+                os.remove(have)
+            meta.fit(src, os.path.join(art_dir, f"{g['gid']}_{k}.jpg"), ART_KINDS[k][1])
+            got += 1
+    return f"{got} picture{'s' if got != 1 else ''} put in ART" + (f"; {missing} not found online" if missing else "") + \
+        ". In OPL, turn on Display settings, Display covers."

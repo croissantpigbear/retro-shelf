@@ -1,5 +1,6 @@
 #!/bin/bash
-# Builds the two downloads, each with its own Python (python-build-standalone):
+# Builds the two downloads, each with its own Python (python-build-standalone)
+# and its own window (pywebview: WebKit on a Mac, Edge WebView2 on Windows):
 #   dist/Retro-Shelf-windows.zip   Retro Shelf.exe + app\ + python\
 #   dist/Retro-Shelf-mac.zip       Retro Shelf.app (Intel + Apple silicon)
 # Needs bash, curl, tar, zip, unzip. The Windows launcher is rebuilt when
@@ -29,10 +30,17 @@ prune() { # python root, stdlib dir
 }
 APPFILES=(retro_shelf.pyw shelf web LICENSE README.md)
 LZ4=4.4.5
-wheel() { # platform tag, site-packages dir: lz4 for ZSO (vendor/wheels, from PyPI)
+wheel() { # platform tag, site-packages dir: lz4 (ZSO), Pillow (art), pywebview and what it
+          # needs for the app's own window (vendor/wheels, from PyPI)
   local w=(vendor/wheels/lz4-$LZ4-cp312-cp312-$1.whl)
   [ -f "${w[0]}" ] || { echo "missing ${w[0]}"; exit 1; }
-  mkdir -p "$2" && (cd "$2" && unzip -qo "$OLDPWD/${w[0]}")
+  mkdir -p "$2"
+  for f in "${w[0]}" vendor/wheels/$1/*.whl vendor/wheels/any/*.whl; do
+    case "$1:$(basename "$f")" in
+      mac*:pythonnet*|mac*:clr_loader*|mac*:pycparser*) continue ;;  # Windows only
+    esac
+    (cd "$2" && unzip -qo "$OLDPWD/$f")
+  done
 }
 copyapp() { # destination
   cp -R "${APPFILES[@]}" "$1/"

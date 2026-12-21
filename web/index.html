@@ -13,16 +13,19 @@
   font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: linear-gradient(180deg, #123a63 0, var(--bg) 260px); color: var(--text); min-height: 100vh; }
-main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 130px; }
-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
-h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: .2px; }
+html, body { background: var(--bg); }
+body { margin: 0; background: linear-gradient(180deg, #123a63 0, var(--bg) 260px) no-repeat, var(--bg); color: var(--text); min-height: 100vh; }
+main { max-width: 1120px; margin: 0 auto; padding: 22px 20px 130px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; }
+.brand { display: flex; gap: 12px; align-items: center; }
+.brand img { width: 40px; height: 40px; }
+h1 { font-size: 22px; margin: 0; letter-spacing: .2px; }
 h1 span { color: var(--accent); }
-.sub { color: var(--dim); margin: 0; max-width: 680px; }
+.sub { color: var(--dim); margin: 2px 0 0; max-width: 680px; font-size: 13px; }
 .pill { font-size: 12px; border: 1px solid var(--line); border-radius: 99px; padding: 4px 10px; color: var(--dim); cursor: pointer; background: rgba(12,34,59,.6); white-space: nowrap; }
 .pill b { color: var(--good); font-weight: 600; }
 .pill.no b { color: var(--warn); }
-nav { display: flex; gap: 6px; margin: 16px 0 18px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+nav { display: flex; gap: 6px; margin: 12px 0 18px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 nav button { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--dim); padding: 9px 14px; font-weight: 600; }
 nav button.on { color: var(--text); border-bottom-color: var(--accent); }
 nav button:hover:not(.on) { color: var(--text); border-color: transparent; }
@@ -30,8 +33,11 @@ nav .sp { flex: 1; }
 section { background: rgba(16, 41, 74, .75); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
 h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); margin: 0 0 12px; font-weight: 600; }
 h2 b { color: var(--accent); font-weight: 700; margin-right: 6px; }
+h2 .n { text-transform: none; letter-spacing: 0; font-weight: 400; }
 .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .col { flex: 1 1 300px; min-width: 0; }
+.head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.head h2 { margin: 0; }
 label.k { display: block; color: var(--dim); font-size: 12px; margin-bottom: 4px; }
 select, input[type=text], input[type=password], textarea { width: 100%; background: var(--bg2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; }
 textarea { resize: vertical; min-height: 90px; }
@@ -39,6 +45,7 @@ input[type=checkbox] { accent-color: var(--accent); }
 button { background: var(--bg2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer; white-space: nowrap; }
 button:hover:not(:disabled) { border-color: var(--accent); }
 button.go { background: var(--accent); color: #04223a; border-color: var(--accent); font-weight: 650; }
+button.small { padding: 5px 10px; font-size: 13px; }
 button:disabled { opacity: .45; cursor: default; }
 .why { font-size: 12.5px; margin-top: 6px; min-height: 18px; }
 .good { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); } .dimt { color: var(--dim); }
@@ -46,24 +53,68 @@ table { width: 100%; border-collapse: collapse; }
 th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .6px; color: var(--dim); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); }
 td { padding: 9px 8px; border-bottom: 1px solid rgba(29, 70, 112, .55); vertical-align: top; }
 tr.off td { opacity: .55; }
-tbody tr.pick { cursor: pointer; }
-tbody tr.pick:hover td { background: rgba(127, 212, 255, .04); }
 .t { font-weight: 600; }
 .meta { color: var(--dim); font-size: 12px; }
 .chip { display: inline-block; font-size: 11.5px; padding: 1px 7px; border-radius: 99px; border: 1px solid currentColor; margin-right: 4px; white-space: nowrap; }
 .bar { height: 6px; background: var(--bg2); border-radius: 3px; overflow: hidden; margin-top: 5px; }
 .bar i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .4s; }
-.foot { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(7, 22, 39, .96); border-top: 1px solid var(--line); }
-.foot .in { max-width: 1080px; margin: 0 auto; padding: 12px 20px; display: flex; gap: 12px; align-items: center; }
+.foot { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(7, 22, 39, .97); border-top: 1px solid var(--line); z-index: 5; }
+.foot .in { max-width: 1120px; margin: 0 auto; padding: 12px 20px; display: flex; gap: 12px; align-items: center; }
 .foot .msg { flex: 1; min-width: 0; }
 .foot .msg div:first-child { color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .foot .bar { max-width: 420px; }
 pre { white-space: pre-wrap; margin: 0; font: 12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--text); }
-.empty { color: var(--dim); padding: 14px 0 4px; }
+.empty { color: var(--dim); padding: 10px 0 4px; }
+.note { font-size: 13px; color: var(--dim); margin-top: 8px; }
+code { font: 12px ui-monospace, Menlo, monospace; }
+.hide { display: none !important; }
+a { color: var(--accent); }
+.tools { font-size: 12.5px; margin-top: 10px; }
+.check { display: flex; gap: 8px; align-items: center; color: var(--text); font-size: 13.5px; }
+details.add > summary { cursor: pointer; list-style: none; }
+details.add > summary::-webkit-details-marker { display: none; }
+details.add > summary h2::after { content: " ▸"; color: var(--dim); }
+details.add[open] > summary h2::after { content: " ▾"; }
+details.add > summary h2 { margin: 0; }
+details.add[open] > summary { margin-bottom: 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 14px; }
+.card { position: relative; cursor: pointer; border-radius: 10px; padding: 6px; border: 1px solid transparent; }
+.card:hover { border-color: var(--line); background: rgba(12, 34, 59, .5); }
+.card.sel { border-color: var(--accent); background: rgba(127, 212, 255, .07); }
+.card .cv { aspect-ratio: 7 / 10; border-radius: 6px; overflow: hidden; background: linear-gradient(160deg, #1a3d66, #0c223b); display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px; color: var(--dim); font-size: 12px; }
+.card .cv img { width: 100%; height: 100%; object-fit: contain; }
+.card.wide .cv { aspect-ratio: 1 / 1; }
+.card .nm { font-size: 12.5px; font-weight: 600; margin-top: 6px; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.card .mt { font-size: 11px; color: var(--dim); margin-top: 2px; }
+.card input { position: absolute; top: 12px; left: 12px; width: 17px; height: 17px; }
+.card .ra { position: absolute; top: 11px; right: 11px; font-size: 10.5px; font-weight: 700; border-radius: 6px; padding: 1px 5px; background: #f2b33d; color: #0d1324; }
+.card .ra.other { background: var(--warn); }
+.card .ra.none { display: none; }
+.themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.theme { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--bg2); display: flex; flex-direction: column; }
+.theme img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; cursor: zoom-in; background: #000; }
+.theme .b { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.theme .b .t { font-size: 15px; }
+.theme .b .row { margin-top: auto; }
+#drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(480px, 96vw); background: var(--panel); border-left: 1px solid var(--line); z-index: 10; overflow: auto; transform: translateX(100%); transition: transform .2s; box-shadow: -10px 0 30px rgba(0,0,0,.4); }
+#drawer.open { transform: none; }
+#drawer .in { padding: 18px 20px 30px; }
+#drawer .x { position: absolute; top: 12px; right: 12px; }
+#drawer .cover { width: 180px; border-radius: 8px; display: block; margin: 6px 0 14px; cursor: zoom-in; }
+#drawer h3 { margin: 0 34px 4px 0; font-size: 19px; }
+#drawer .syn { white-space: pre-wrap; margin: 12px 0; line-height: 1.5; }
+#drawer dl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; margin: 12px 0; font-size: 13px; }
+#drawer dt { color: var(--dim); }
+#drawer dd { margin: 0; word-break: break-word; }
+#drawer .shots { display: flex; gap: 8px; flex-wrap: wrap; }
+#drawer .shots img { width: 200px; border-radius: 6px; cursor: zoom-in; }
+#zoom { position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 20; display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
+#zoom img { max-width: 92vw; max-height: 92vh; border-radius: 8px; }
 dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 0; width: min(580px, 92vw); }
 dialog::backdrop { background: rgba(0, 0, 0, .55); }
 .dlg-h { padding: 14px 16px; border-bottom: 1px solid var(--line); }
 .dlg-h .p { font: 12.5px ui-monospace, Menlo, monospace; color: var(--dim); word-break: break-all; margin-top: 4px; }
+.dlg-h .p.plain { font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; word-break: normal; }
 .dlg-b { padding: 14px 16px; display: grid; gap: 10px; }
 .dlg-l { max-height: 50vh; overflow: auto; padding: 6px 0; }
 .dlg-l div { padding: 6px 16px; cursor: pointer; }
@@ -71,22 +122,13 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
 .dlg-f { padding: 12px 16px; border-top: 1px solid var(--line); display: flex; gap: 10px; justify-content: flex-end; align-items: center; }
 .dlg-f span { flex: 1; color: var(--dim); font-size: 12.5px; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-a { color: var(--accent); }
-.tools { font-size: 12.5px; margin-top: 10px; }
-.acts { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 2px; }
-.check { display: flex; gap: 8px; align-items: center; color: var(--text); font-size: 13.5px; }
-.note { font-size: 13px; color: var(--dim); margin-top: 8px; }
-code { font: 12px ui-monospace, Menlo, monospace; }
-.hide { display: none !important; }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <div>
-      <h1><span>Retro</span> Shelf</h1>
-      <p class="sub">Your games on your consoles' drives and cards, the way their loaders want them, and checked against RetroAchievements. Drives are never formatted or wiped.</p>
-    </div>
+    <div class="brand"><img src="/icon.png" alt=""><div><h1><span>Retro</span> Shelf</h1>
+      <p class="sub">Your games on your consoles' drives and cards, with their info, art and themes, checked against RetroAchievements. Drives are never formatted or wiped.</p></div></div>
     <span class="pill" id="rapill" title="RetroAchievements settings"></span>
   </header>
   <nav id="tabs">
@@ -103,22 +145,31 @@ code { font: 12px ui-monospace, Menlo, monospace; }
     <section>
       <h2><b>1</b>Drives</h2>
       <div class="row" style="align-items:flex-start">
-        <div class="col"><label class="k">USB drive for the games (USB Loader GX)</label><select id="wii-drive" data-kind="target"></select><div class="why" id="wii-drive-why"></div></div>
-        <div class="col"><label class="k">SD card (USB Loader GX and Wiibora)</label><select id="wii-sd" data-kind="sd"></select><div class="why" id="wii-sd-why"></div></div>
+        <div class="col"><label class="k">USB drive with the games (USB Loader GX)</label><select id="wii-drive" data-kind="target" data-lib="wii"></select><div class="why" id="wii-drive-why"></div></div>
+        <div class="col"><label class="k">SD card (USB Loader GX, its art, and Wiibora)</label><select id="wii-sd" data-kind="sd" data-lib="wii"></select><div class="why" id="wii-sd-why"></div></div>
       </div>
     </section>
+    <section id="wii-libsec" hidden>
+      <div class="head"><h2><b>2</b>On the drive <span class="n dimt" id="wii-libn"></span></h2>
+        <div class="row"><input type="text" id="wii-find" placeholder="Find" style="width:170px"><button class="small" data-lall="wii">Select all</button><button class="small" data-lnone="wii">Select none</button><button class="small go" id="wii-art">Get info &amp; art…</button></div></div>
+      <div class="grid" id="wii-grid"></div>
+      <div class="empty" id="wii-libempty" hidden>No games on this drive yet: add some below.</div>
+      <div class="note" id="wii-libnote"></div>
+    </section>
     <section>
-      <h2><b>2</b>Your games</h2>
+      <details class="add" id="wii-add"><summary><h2><b>3</b>Add games</h2></summary>
       <label class="k">Folder with your disc images (ISO, WBFS, RVZ, WIA, NKit); folders inside it are searched too</label>
       <div class="row"><div class="col"><input type="text" id="wii-src" spellcheck="false" placeholder="/Users/you/Games/Wii"></div><button data-browse="wii-src">Browse…</button><button class="go" id="wii-scan">Find games</button></div>
       <div class="tools" id="wii-tools"></div>
-    </section>
-    <section id="wii-list" hidden>
-      <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0"><b>3</b>Choose what goes on the drive</h2><div class="row"><button data-all="wii">Select all</button><button data-none="wii">Select none</button></div></div>
-      <table><thead><tr><th style="width:28px"></th><th style="width:34%">Game</th><th style="width:30%">RetroAchievements</th><th>On the drive</th></tr></thead><tbody id="wii-rows"></tbody></table>
-      <div class="empty" id="wii-empty" hidden>No Wii or GameCube discs found in that folder.</div>
+      <div id="wii-list" hidden style="margin-top:12px">
+        <div class="row" style="justify-content:flex-end;margin-bottom:6px"><button class="small" data-all="wii">Select all</button><button class="small" data-none="wii">Select none</button></div>
+        <table><thead><tr><th style="width:28px"></th><th style="width:34%">Game</th><th style="width:30%">RetroAchievements</th><th>On the drive</th></tr></thead><tbody id="wii-rows"></tbody></table>
+        <div class="empty" id="wii-empty" hidden>No Wii or GameCube discs found in that folder.</div>
+      </div>
+      </details>
     </section>
     <section id="wii-sdout" hidden><h2>SD card</h2><pre id="wii-sdreport"></pre></section>
+    <section><h2>Themes</h2><div class="note" style="margin-top:0">No custom USB Loader GX themes yet; they'll come with the Retro Shelf build of USB Loader GX.</div></section>
   </div>
 
   <!-- ===================================================== PS2 -->
@@ -130,28 +181,27 @@ code { font: 12px ui-monospace, Menlo, monospace; }
       <div class="why" id="ps2-root-why"></div>
     </section>
     <section id="ps2-lib" hidden>
-      <div class="row" style="justify-content:space-between;margin-bottom:6px">
-        <h2 style="margin:0"><b>2</b>Library <span class="dimt" id="ps2-count" style="text-transform:none;letter-spacing:0;font-weight:400"></span></h2>
-        <div class="row"><input type="text" id="ps2-find" placeholder="Find" style="width:180px"><button data-all="ps2">Select all</button><button data-none="ps2">Select none</button></div>
+      <div class="head"><h2><b>2</b>Library <span class="n dimt" id="ps2-count"></span></h2>
+        <div class="row"><input type="text" id="ps2-find" placeholder="Find" style="width:170px"><button class="small" data-lall="ps2">Select all</button><button class="small" data-lnone="ps2">Select none</button></div></div>
+      <div class="row" style="margin-bottom:12px">
+        <button class="small go" id="ps2-artbtn">Get art…</button><button class="small" id="ps2-fetch">Fetch info…</button><button class="small" id="ps2-redump">Check Redump…</button><button class="small" id="ps2-compress">Compress…</button>
+        <span class="meta" id="ps2-scope"></span>
       </div>
-      <div class="acts">
-        <button id="ps2-rename">Rename…</button><button id="ps2-edit">Edit info…</button>
-        <span style="flex:1"></span>
-        <button id="ps2-fetch">Fetch info…</button><button id="ps2-redump">Check Redump…</button><button id="ps2-compress">Compress…</button>
-      </div>
-      <table><thead><tr><th style="width:28px"></th><th style="width:36%">Name (as OPL lists it)</th><th style="width:14%">Info</th><th style="width:18%">Redump</th><th>RetroAchievements</th></tr></thead><tbody id="ps2-rows"></tbody></table>
+      <div class="grid" id="ps2-grid"></div>
       <div class="empty" id="ps2-empty" hidden>No games in DVD or CD yet. Add some below.</div>
     </section>
     <section id="ps2-addsec" hidden>
-      <h2><b>3</b>Add games</h2>
+      <details class="add" id="ps2-add"><summary><h2><b>3</b>Add games</h2></summary>
       <label class="k">Folder with PS2 discs (ISO, ZSO, CSO, or CD games as BIN/CUE, which become ISO)</label>
       <div class="row"><div class="col"><input type="text" id="ps2-src" spellcheck="false" placeholder="/Users/you/Games/PS2"></div><button data-browse="ps2-src">Browse…</button><button class="go" id="ps2-scan">Find games</button></div>
       <div id="ps2-inc" hidden style="margin-top:12px">
         <table><thead><tr><th style="width:28px"></th><th style="width:36%">Game</th><th style="width:30%">RetroAchievements</th><th>In the OPL folder</th></tr></thead><tbody id="ps2-inrows"></tbody></table>
         <div class="empty" id="ps2-inempty" hidden>No PS2 discs found in that folder.</div>
-        <label class="check" style="margin-top:10px"><input type="checkbox" id="ps2-autofetch" checked> Fetch game info for them</label>
+        <label class="check" style="margin-top:10px"><input type="checkbox" id="ps2-autofetch" checked> Fetch game info and art for them</label>
       </div>
+      </details>
     </section>
+    <section id="ps2-thmsec" hidden><h2>Themes <span class="n dimt">· go into the OPL folder's THM folder; pick one in OPL's Display settings</span></h2><div class="themes" id="ps2-themes"></div></section>
   </div>
 
   <!-- ===================================================== N64 -->
@@ -159,43 +209,64 @@ code { font: 12px ui-monospace, Menlo, monospace; }
     <section>
       <h2><b>1</b>SummerCart64 SD card</h2>
       <div class="row" style="align-items:flex-start">
-        <div class="col"><label class="k">SD card</label><select id="n64-sd" data-kind="target"></select><div class="why" id="n64-sd-why"></div></div>
-        <div style="flex:0 1 220px"><label class="k">Folder for the ROMs</label><input type="text" id="n64-folder" value="N64" spellcheck="false"></div>
+        <div class="col"><label class="k">SD card</label><select id="n64-sd" data-kind="target" data-lib="n64"></select><div class="why" id="n64-sd-why"></div></div>
       </div>
-      <label class="check" style="margin-top:6px"><input type="checkbox" id="n64-menu"> Put the n64ra menu on the card (sc64menu.n64, with achievements)</label>
-      <div class="note" id="n64-menunote"></div>
+    </section>
+    <section id="n64-libsec" hidden>
+      <div class="head"><h2><b>2</b>On the card <span class="n dimt" id="n64-libn"></span></h2>
+        <div class="row"><input type="text" id="n64-find" placeholder="Find" style="width:170px"><button class="small" data-lall="n64">Select all</button><button class="small" data-lnone="n64">Select none</button><button class="small go" id="n64-meta">Get info &amp; box art…</button></div></div>
+      <div class="grid" id="n64-grid"></div>
+      <div class="empty" id="n64-libempty" hidden>No ROMs on this card yet: add some below.</div>
     </section>
     <section>
-      <h2><b>2</b>Your ROMs</h2>
-      <label class="k">Folder with N64 ROMs (.z64, .v64, .n64); they go onto the card as .z64</label>
-      <div class="row"><div class="col"><input type="text" id="n64-src" spellcheck="false" placeholder="/Users/you/Games/N64"></div><button data-browse="n64-src">Browse…</button><button class="go" id="n64-scan">Find ROMs</button></div>
+      <details class="add" id="n64-add"><summary><h2><b>3</b>Add ROMs</h2></summary>
+      <div class="row" style="align-items:flex-end">
+        <div class="col"><label class="k">Folder with N64 ROMs (.z64, .v64, .n64); they go onto the card as .z64</label>
+          <div class="row"><div class="col"><input type="text" id="n64-src" spellcheck="false" placeholder="/Users/you/Games/N64"></div><button data-browse="n64-src">Browse…</button></div></div>
+        <div style="flex:0 1 170px"><label class="k">Into this folder on the card</label><input type="text" id="n64-folder" value="N64" spellcheck="false"></div>
+        <button class="go" id="n64-scan">Find ROMs</button>
+      </div>
+      <div id="n64-list" hidden style="margin-top:12px">
+        <div class="row" style="justify-content:flex-end;margin-bottom:6px"><button class="small" data-all="n64">Select all</button><button class="small" data-none="n64">Select none</button></div>
+        <table><thead><tr><th style="width:28px"></th><th style="width:34%">Game</th><th style="width:30%">RetroAchievements</th><th>On the card</th></tr></thead><tbody id="n64-rows"></tbody></table>
+        <div class="empty" id="n64-empty" hidden>No N64 ROMs found in that folder.</div>
+      </div>
+      </details>
     </section>
-    <section id="n64-list" hidden>
-      <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0"><b>3</b>Choose what goes on the card</h2><div class="row"><button data-all="n64">Select all</button><button data-none="n64">Select none</button></div></div>
-      <table><thead><tr><th style="width:28px"></th><th style="width:34%">Game</th><th style="width:30%">RetroAchievements</th><th>On the card</th></tr></thead><tbody id="n64-rows"></tbody></table>
-      <div class="empty" id="n64-empty" hidden>No N64 ROMs found in that folder.</div>
-    </section>
-    <section id="n64-out" hidden><h2>Menu</h2><pre id="n64-report"></pre></section>
+    <section><h2>Menu themes <span class="n dimt">· the n64ra menu (N64FlashcartMenu with achievements), as the card's sc64menu.n64</span></h2><div class="themes" id="n64-themes"></div></section>
   </div>
 
   <!-- ===================================================== Dreamcast -->
   <div class="tab" id="tab-dc">
     <section>
-      <h2><b>1</b>GDEMU SD card</h2>
-      <div class="row" style="align-items:flex-start"><div class="col"><label class="k">SD card</label><select id="dc-sd" data-kind="target"></select><div class="why" id="dc-sd-why"></div></div></div>
-      <div class="note">Games go into numbered folders (02, 03…) with <code>name.txt</code>, as GD MENU Card Manager keeps them. Folder 01, openMenu, is left alone: after adding games, open GD MENU Card Manager and press <b>Save Changes</b> so the menu lists them.</div>
+      <h2><b>1</b>GDEMU SD card and GD MENU Card Manager</h2>
+      <div class="row" style="align-items:flex-start">
+        <div class="col"><label class="k">SD card</label><select id="dc-sd" data-kind="target" data-lib="dc"></select><div class="why" id="dc-sd-why"></div></div>
+        <div class="col"><label class="k">GD MENU Card Manager's folder (for openMenu's art, info and themes)</label>
+          <div class="row"><div class="col"><input type="text" id="dc-gdmcm" spellcheck="false" placeholder="/Applications/GDMENUCardManager"></div><button id="dc-gdpick">Choose…</button></div>
+          <div class="why" id="dc-gdwhy"></div></div>
+      </div>
+      <div class="note">openMenu builds its menu, box art and info included, when you press <b>Save Changes</b> in GD MENU Card Manager. Retro Shelf adds the games to the card and puts openMenu's art, info and our themes where GD MENU Card Manager takes them from.</div>
+    </section>
+    <section id="dc-libsec" hidden>
+      <div class="head"><h2><b>2</b>On the card <span class="n dimt" id="dc-libn"></span></h2>
+        <div class="row"><input type="text" id="dc-find" placeholder="Find" style="width:170px"><button class="small go" id="dc-om">Update openMenu's art &amp; info</button></div></div>
+      <div class="grid" id="dc-grid"></div>
+      <div class="empty" id="dc-libempty" hidden>No games on this card yet: add some below.</div>
+      <div class="note" id="dc-libnote"></div>
     </section>
     <section>
-      <h2><b>2</b>Your discs</h2>
+      <details class="add" id="dc-add"><summary><h2><b>3</b>Add discs</h2></summary>
       <label class="k">Folder with Dreamcast discs (GDI with its tracks, or CDI)</label>
       <div class="row"><div class="col"><input type="text" id="dc-src" spellcheck="false" placeholder="/Users/you/Games/Dreamcast"></div><button data-browse="dc-src">Browse…</button><button class="go" id="dc-scan">Find discs</button></div>
+      <div id="dc-list" hidden style="margin-top:12px">
+        <div class="row" style="justify-content:flex-end;margin-bottom:6px"><button class="small" data-all="dc">Select all</button><button class="small" data-none="dc">Select none</button></div>
+        <table><thead><tr><th style="width:28px"></th><th style="width:34%">Game</th><th style="width:30%">RetroAchievements</th><th>On the card</th></tr></thead><tbody id="dc-rows"></tbody></table>
+        <div class="empty" id="dc-empty" hidden>No Dreamcast discs found in that folder.</div>
+      </div>
+      </details>
     </section>
-    <section id="dc-list" hidden>
-      <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0"><b>3</b>Choose what goes on the card</h2><div class="row"><button data-all="dc">Select all</button><button data-none="dc">Select none</button></div></div>
-      <table><thead><tr><th style="width:28px"></th><th style="width:34%">Game</th><th style="width:30%">RetroAchievements</th><th>On the card</th></tr></thead><tbody id="dc-rows"></tbody></table>
-      <div class="empty" id="dc-empty" hidden>No Dreamcast discs found in that folder.</div>
-      <div class="note" id="dc-card"></div>
-    </section>
+    <section><h2>openMenu themes <span class="n dimt">· go into GD MENU Card Manager; Save Changes puts them on the card</span></h2><div class="themes" id="dc-themes"></div></section>
   </div>
 
   <!-- ===================================================== Settings -->
@@ -209,14 +280,12 @@ code { font: 12px ui-monospace, Menlo, monospace; }
       </div>
       <div class="row" style="margin-top:12px"><button class="go" id="set-save">Save</button><span class="dimt" id="set-msg"></span></div>
     </section>
+    <section><h2>Helpers</h2><div id="set-tools" class="tools" style="margin-top:0"></div></section>
     <section>
-      <h2>Helpers</h2>
-      <div id="set-tools" class="tools" style="margin-top:0"></div>
+      <h2>Where info and art come from</h2>
+      <p class="note" style="margin-top:0">Wii and GameCube: GameTDB. PS2: the PS2 OPL CFG Database, libretro's database and thumbnails, xlenore's PS2 covers. N64: N64FlashcartMenu's metadata database. Dreamcast: openMenu's own databases. Downloads are kept on this computer and reused.</p>
     </section>
-    <section>
-      <h2>About</h2>
-      <p class="note" style="margin-top:0">Retro Shelf <span id="set-ver"></span>. PS2 parts come from OPL Library (UDPFS Server); hashes follow rcheevos. <a href="#" id="quit">Quit Retro Shelf</a></p>
-    </section>
+    <section><h2>About</h2><p class="note" style="margin-top:0">Retro Shelf <span id="set-ver"></span>. PS2 parts come from OPL Library (UDPFS Server); hashes follow rcheevos. <a href="#" id="quit">Quit Retro Shelf</a></p></section>
   </div>
 </main>
 
@@ -226,13 +295,15 @@ code { font: 12px ui-monospace, Menlo, monospace; }
   <button id="go" class="go" disabled>Set up</button>
 </div></div>
 
+<aside id="drawer"><button class="small x" id="dr-x">✕</button><div class="in" id="dr-in"></div></aside>
+
 <dialog id="dlg-browse">
   <div class="dlg-h"><div class="t" id="br-title">Choose a folder</div><div class="p" id="br-path"></div></div>
   <div class="dlg-l" id="br-list"></div>
-  <div class="dlg-f"><span id="br-count"></span><button value="cancel" data-close>Cancel</button><button class="go" id="br-ok">Use this folder</button></div>
+  <div class="dlg-f"><span id="br-count"></span><button data-close>Cancel</button><button class="go" id="br-ok">Use this folder</button></div>
 </dialog>
 <dialog id="dlg-form">
-  <div class="dlg-h"><div class="t" id="fm-title"></div><div class="p" id="fm-sub"></div></div>
+  <div class="dlg-h"><div class="t" id="fm-title"></div><div class="p plain" id="fm-sub"></div></div>
   <div class="dlg-b" id="fm-body"></div>
   <div class="dlg-f"><span id="fm-note"></span><button data-close>Cancel</button><button class="go" id="fm-ok">OK</button></div>
 </dialog>
@@ -244,9 +315,11 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 const gb = (n) => (n >= 1e9 ? (n / 1e9).toFixed(1) + " GB" : Math.max(1, Math.round((n || 0) / 1e6)) + " MB");
 const store = { get(k, d) { try { const v = localStorage.getItem("rs-" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
                 set(k, v) { try { localStorage.setItem("rs-" + k, JSON.stringify(v)); } catch (e) {} } };
-let tab = store.get("tab", "wii"), st = null, timer = null;
+let tab = store.get("tab", "wii"), st = null, timer = null, drawerKey = null;
 const sel = { wii: new Set(), ps2: new Set(), n64: new Set(), dc: new Set(), ps2in: new Set() };
+const lsel = { wii: new Set(), ps2: new Set(), n64: new Set(), dc: new Set() };
 const auto = { wii: false, n64: false, dc: false, ps2in: false };
+const opened = {};
 
 async function post(url, data) {
   const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "X-Retro-Shelf": "1" }, body: JSON.stringify(data || {}) });
@@ -255,6 +328,15 @@ async function post(url, data) {
   return j;
 }
 function say(text) { $("msg").textContent = text; }
+function quiet() { return !st.job.busy && !(st.job.msg && st.job.console === tab); }
+
+// folder picking: the system's own dialog in the app window, ours in a browser
+async function pickFolder(title, start) {
+  if (window.pywebview && window.pywebview.api && window.pywebview.api.pick_folder) {
+    try { return await window.pywebview.api.pick_folder(start || ""); } catch (e) {}
+  }
+  return browse(title, start);
+}
 
 // ---------------------------------------------------------- drive pickers
 function fillDrive(sel, list, saved, emptyText, whyEl) {
@@ -276,14 +358,21 @@ function fillDrive(sel, list, saved, emptyText, whyEl) {
 }
 document.querySelectorAll("select[data-kind]").forEach((s) => s.addEventListener("change", async () => {
   if (s.value === "__pick") {
-    const p = await browse("Choose the drive or folder", s.dataset.last || "");
+    const p = await pickFolder("Choose the drive or folder", s.dataset.last || "");
     if (p) { const o = document.createElement("option"); o.value = p; o.textContent = p; s.insertBefore(o, s.lastElementChild); s.value = p; }
     else s.value = s.dataset.last || "";
   }
   s.dataset.user = "1"; s.dataset.last = s.value;
   store.set(s.id, s.value);
+  if (s.dataset.lib) openLibrary(s.dataset.lib);
   render();
 }));
+function openLibrary(c) {
+  if (c === "wii") { const drive = $("wii-drive").value; if (!drive) return; lsel.wii.clear(); post("/api/wii/library", { drive, sd: $("wii-sd").value }).then(kick).catch((e) => say(e.message)); }
+  if (c === "n64") { const sd = $("n64-sd").value; if (!sd) return; lsel.n64.clear(); post("/api/n64/library", { sd }).then(kick).catch((e) => say(e.message)); }
+  if (c === "dc") { const sd = $("dc-sd").value; if (!sd) return; lsel.dc.clear(); post("/api/dc/library", { sd }).then(kick).catch((e) => say(e.message)); }
+  opened[c] = true;
+}
 
 // ---------------------------------------------------------- common cells
 function raChip(ra) {
@@ -321,31 +410,97 @@ function bindChecks(tbody, set) {
   tbody.onchange = (e) => { const k = e.target.dataset.key; if (k === undefined) return; const key = isNaN(+k) ? k : +k; if (e.target.checked) set.add(key); else set.delete(key); render(); };
 }
 bindChecks($("wii-rows"), sel.wii); bindChecks($("n64-rows"), sel.n64); bindChecks($("dc-rows"), sel.dc); bindChecks($("ps2-inrows"), sel.ps2in);
-$("ps2-rows").onclick = (e) => {
-  if (st?.job.busy) return;
-  const tr = e.target.closest("tr[data-key]"); if (!tr || e.target.tagName === "A") return;
-  const k = tr.dataset.key;
-  if (e.shiftKey && lastPs2) {
-    const keys = [...$("ps2-rows").querySelectorAll("tr[data-key]")].map((r) => r.dataset.key);
-    const [a, b] = [keys.indexOf(lastPs2), keys.indexOf(k)].sort((x, y) => x - y);
-    keys.slice(a, b + 1).forEach((x) => sel.ps2.add(x));
-  } else if (sel.ps2.has(k)) sel.ps2.delete(k); else sel.ps2.add(k);
-  lastPs2 = k; render();
-};
-$("ps2-rows").ondblclick = (e) => { const tr = e.target.closest("tr[data-key]"); if (tr) { sel.ps2 = new Set([tr.dataset.key]); editInfo(); } };
-let lastPs2 = null;
-document.querySelectorAll("[data-all]").forEach((b) => b.onclick = () => {
-  const t = b.dataset.all, v = st?.view; if (!v) return;
-  if (t === "ps2") sel.ps2 = new Set(ps2Shown().map((g) => g.key));
-  else sel[t] = new Set(v.games.filter(selectable).map((g) => g.i));
-  render();
-});
+document.querySelectorAll("[data-all]").forEach((b) => b.onclick = () => { const t = b.dataset.all, v = st?.view; if (v) { sel[t] = new Set(v.games.filter(selectable).map((g) => g.i)); render(); } });
 document.querySelectorAll("[data-none]").forEach((b) => b.onclick = () => { sel[b.dataset.none].clear(); render(); });
+document.querySelectorAll("[data-lall]").forEach((b) => b.onclick = () => { const t = b.dataset.lall; lsel[t] = new Set(shown(t).map((g) => g.key)); render(); });
+document.querySelectorAll("[data-lnone]").forEach((b) => b.onclick = () => { lsel[b.dataset.lnone].clear(); render(); });
 function selectable(g) { return !g.dup && !g.there && g.state !== "done"; }
+
+// ---------------------------------------------------------- the grid of games on a drive
+function libGames(c) { if (!st) return []; return c === "ps2" ? (st.view?.games || []) : (st.library?.games || []); }
+function shown(c) {
+  const f = ($(c + "-find")?.value || "").trim().toLowerCase();
+  return libGames(c).filter((g) => !f || (g.title || g.name || "").toLowerCase().includes(f) || (g.sub || g.gid || "").toLowerCase().includes(f));
+}
+function card(c, g, busy, wide) {
+  const title = g.title || g.name;
+  const raCls = g.ra === "supported" || g.ra === "picked" ? "" : g.ra === "other" ? "other" : "none";
+  return '<div class="card' + (lsel[c].has(g.key) ? " sel" : "") + (wide ? " wide" : "") + '" data-key="' + esc(g.key) + '">' +
+    '<div class="cv">' + (g.cover ? '<img loading="lazy" src="' + esc(g.cover) + '" alt="">' : esc(title)) + "</div>" +
+    '<input type="checkbox" data-pick' + (lsel[c].has(g.key) ? " checked" : "") + (busy ? " disabled" : "") + ">" +
+    '<span class="ra ' + raCls + '" title="' + esc(g.ra_note) + '">' + (raCls === "other" ? "RA?" : "RA") + "</span>" +
+    '<div class="nm">' + esc(title) + '</div><div class="mt">' + esc(g.mt || "") + "</div></div>";
+}
+function renderGrid(c, wide) {
+  const busy = st.job.busy, el = $(c + "-grid");
+  const html = shown(c).map((g) => card(c, g, busy, wide)).join("");
+  if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
+}
+["wii", "ps2", "n64", "dc"].forEach((c) => {
+  $(c + "-grid").onclick = (e) => {
+    const cd = e.target.closest(".card"); if (!cd) return;
+    const k = cd.dataset.key;
+    if (e.target.matches("input[data-pick]")) { if (e.target.checked) lsel[c].add(k); else lsel[c].delete(k); render(); return; }
+    if (e.shiftKey || e.metaKey || e.ctrlKey) { if (lsel[c].has(k)) lsel[c].delete(k); else lsel[c].add(k); render(); return; }
+    openDrawer(c, k);
+  };
+  const f = $(c + "-find"); if (f) f.oninput = () => render();
+});
+
+// ---------------------------------------------------------- detail drawer
+function openDrawer(c, key) { drawerKey = [c, key]; $("drawer").classList.add("open"); renderDrawer(true); }
+$("dr-x").onclick = () => { drawerKey = null; $("drawer").classList.remove("open"); };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { $("dr-x").click(); $("zoom")?.remove(); } });
+function renderDrawer(force) {
+  if (!drawerKey || !st) return;
+  const [c, key] = drawerKey;
+  if (c !== tab) { $("dr-x").click(); return; }
+  const g = libGames(c).find((x) => x.key === key);
+  if (!g) return;
+  const title = g.title || g.name;
+  let h = (g.cover ? '<img class="cover" src="' + esc(g.cover) + '" alt="" data-zoom>' : "") +
+    "<h3>" + esc(title) + '</h3><div class="meta">' + esc(c === "ps2" ? [g.gid, g.sub, g.fmt, gb(g.size)].filter(Boolean).join(" · ") : g.sub) + "</div>" +
+    '<div style="margin-top:10px">' + raCell(g) + "</div>";
+  if (g.synopsis) h += '<div class="syn">' + esc(g.synopsis) + "</div>";
+  else h += '<div class="syn dimt">No description yet.' + (c === "dc" ? "" : " “Get info” fetches one.") + "</div>";
+  if (g.fields?.length) h += "<dl>" + g.fields.map(([a, b]) => "<dt>" + esc(a) + "</dt><dd>" + esc(b) + "</dd>").join("") + "</dl>";
+  if (c === "ps2") {
+    h += "<dl><dt>Info</dt><dd>" + esc(g.info || "—") + "</dd>" + (g.redump_text ? "<dt>Redump</dt><dd>" + esc(g.redump_detail || g.redump_text) + "</dd>" : "") + "</dl>";
+    if (g.shots?.length) h += '<div class="shots">' + g.shots.map((s) => '<img src="' + esc(s) + '" data-zoom>').join("") + "</div>";
+    h += '<div class="row" style="margin-top:14px"><button class="small" id="dr-rename">Rename…</button><button class="small" id="dr-edit">Edit info…</button><button class="small" id="dr-art">Get art…</button></div>';
+  }
+  if (c === "wii" && g.art) {
+    const have = Object.keys(g.art); h += '<div class="meta">Art on the SD card: ' + (have.length ? have.map((k) => ({ cover: "2D cover", cover3D: "3D cover", full: "full cover", disc: "disc" }[k])).join(", ") : "none yet") + "</div>";
+  }
+  if (!force && $("dr-in").dataset.html === h) return;
+  $("dr-in").innerHTML = h; $("dr-in").dataset.html = h;
+  if (c === "ps2") {
+    $("dr-rename").onclick = () => renameGame(g); $("dr-edit").onclick = () => editInfo(g);
+    $("dr-art").onclick = () => { lsel.ps2 = new Set([g.key]); ps2Art(); };
+  }
+}
+document.addEventListener("click", (e) => {
+  const z = e.target.closest("[data-zoom]"); if (!z) return;
+  const d = document.createElement("div"); d.id = "zoom"; d.innerHTML = '<img src="' + esc(z.src) + '">'; d.onclick = () => d.remove(); document.body.appendChild(d);
+});
+
+// ---------------------------------------------------------- themes
+function renderThemes(c, el, canInstall, why) {
+  const list = st.themes || [];
+  const html = list.map((t) => '<div class="theme"><img src="' + esc(t.preview) + '" alt="" data-zoom><div class="b"><div class="t">' + esc(t.name) +
+    (t.installed ? ' <span class="chip good">installed</span>' : "") + '</div><div class="meta">' + esc(t.desc) + '</div><div class="row"><button class="small' + (t.installed ? "" : " go") + '" data-theme="' + esc(t.id) + '"' + (canInstall && !st.job.busy ? "" : " disabled") + ">" +
+    (t.installed ? "Install again" : "Install") + "</button>" + (canInstall ? "" : '<span class="meta">' + esc(why) + "</span>") + "</div></div></div>").join("");
+  if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-theme]"); if (!b) return;
+  const data = { id: b.dataset.theme }; if (tab === "n64") data.sd = $("n64-sd").value;
+  post("/api/" + tab + "/theme", data).then((r) => { say(r.msg); refresh(); }).catch((x) => say(x.message));
+});
 
 // ---------------------------------------------------------- tabs
 function setTab(t) {
-  tab = t; store.set("tab", t);
+  tab = t; store.set("tab", t); $("dr-x").click();
   document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
   document.querySelectorAll(".tab").forEach((d) => d.classList.toggle("hide", d.id !== "tab-" + t));
   st = null; refresh();
@@ -365,7 +520,7 @@ function render() {
   else if (tab === "n64") renderN64(v, busy, go);
   else if (tab === "dc") renderDc(v, busy, go);
   else renderSettings(go);
-  // footer
+  renderDrawer();
   $("stop").hidden = !busy;
   const bar = $("jobbar");
   bar.classList.toggle("hide", !(busy && j.total));
@@ -373,23 +528,36 @@ function render() {
   if (busy || (j.msg && j.console === tab)) say(j.msg + (busy && j.console !== tab && j.console ? " (" + ({ wii: "Wii", ps2: "PS2", n64: "N64", dc: "Dreamcast" }[j.console]) + " tab)" : ""));
 }
 
-function quiet() { return !st.job.busy && !(st.job.msg && st.job.console === tab); }
 function tools() {
   const t = [];
   t.push(st.dolphin ? '<span class="good">✓ dolphin-tool found</span> <span class="dimt">(unpacks RVZ and WIA)</span>' : '<span class="dimt">RVZ and WIA need Dolphin installed (it brings dolphin-tool).</span>');
   t.push(st.nkit ? '<span class="good">✓ nkit2iso found</span>' : '<span class="dimt">NKit images need nkit2iso (<code>brew install DonMikone/tap/nkit2iso</code>).</span>');
   return t.join("<br>");
 }
+function libHeader(c, lib, noun) {
+  const n = lib.games.length, k = lsel[c].size;
+  $(c + "-libn").textContent = lib.loaded ? "· " + n + " " + noun + (n === 1 ? "" : "s") + (k ? " · " + k + " ticked" : "") : "· reading…";
+}
 
+// ---- Wii
 function renderWii(v, busy, go) {
-  const s = st.settings;
-  fillDrive($("wii-drive"), st.drives, store.get("wii-drive", v.drive || s.wii_drive), "— choose —", $("wii-drive-why"));
-  fillDrive($("wii-sd"), st.sd_drives, store.get("wii-sd", v.sd || s.wii_sd), "— don't set up an SD card —", $("wii-sd-why"));
+  const s = st.settings, lib = st.library;
+  fillDrive($("wii-drive"), st.drives, store.get("wii-drive", v.drive || lib.drive || s.wii_drive), "— choose —", $("wii-drive-why"));
+  fillDrive($("wii-sd"), st.sd_drives, store.get("wii-sd", v.sd || lib.sd || s.wii_sd), "— don't set up an SD card —", $("wii-sd-why"));
+  if (!opened.wii && $("wii-drive").value && !lib.drive && !busy) openLibrary("wii");
+  $("wii-libsec").hidden = !lib.drive;
+  for (const g of lib.games) g.mt = g.kind === "GameCube" ? "GameCube" : g.id;
+  libHeader("wii", lib, "game");
+  renderGrid("wii");
+  $("wii-libempty").hidden = !(lib.loaded && !lib.games.length);
+  $("wii-libnote").textContent = lib.note || (lib.loaded && !$("wii-sd").value ? "Choose the SD card to see and add the art USB Loader GX shows." : "");
+  $("wii-art").disabled = busy || !lib.games.length;
   if (!$("wii-src").value) $("wii-src").value = v.src || s.wii_src || "";
   $("wii-tools").innerHTML = tools();
   if (!auto.wii && v.scanned && !busy) { sel.wii = new Set(v.games.filter(selectable).map((g) => g.i)); auto.wii = true; }
   $("wii-list").hidden = !v.scanned && !v.games.length;
   $("wii-empty").hidden = !(v.scanned && !v.games.length);
+  if (v.games.length && !$("wii-add").dataset.opened) { $("wii-add").open = true; $("wii-add").dataset.opened = "1"; }
   $("wii-rows").innerHTML = v.games.map((g) => {
     const sub = [g.id, g.kind, g.fmt, gb(g.size)]; if (g.rev) sub.push("Rev " + g.rev); if (g.disc > 0) sub.push("Disc " + (g.disc + 1));
     let will = "Will go to " + esc((g.kind === "Wii" ? "wbfs/" : "games/") + g.folder) + (["RVZ", "WIA", "NKit"].includes(g.fmt) ? " (unpacked from " + g.fmt + ")" : "");
@@ -401,72 +569,71 @@ function renderWii(v, busy, go) {
   $("wii-sdout").hidden = !v.sdreport; $("wii-sdreport").textContent = v.sdreport;
   const n = v.games.filter((g) => sel.wii.has(g.i) && selectable(g)).length, drive = $("wii-drive").value, sd = $("wii-sd").value;
   go.disabled = busy || (!(n && drive) && !sd);
-  go.textContent = n && drive && sd ? `Put ${n} game${n === 1 ? "" : "s"} on the drive, then set up the SD card` : n && drive ? `Put ${n} game${n === 1 ? "" : "s"} on the drive` : sd ? "Set up the SD card" : "Set up";
+  go.textContent = n && drive && sd ? `Put ${n} game${n === 1 ? "" : "s"} on the drive, then set up the SD card` : n && drive ? `Put ${n} game${n === 1 ? "" : "s"} on the drive` : sd ? "Set up the SD card for Wiibora" : "Set up";
   go.onclick = () => post("/api/wii/install", { drive, sd, sel: [...sel.wii] }).then(kick).catch((e) => say(e.message));
-  if (quiet()) say(n && !drive ? "Choose the USB drive for the games." : "Pick the drives and your games folder.");
+  if (quiet()) say(!drive ? "Choose the USB drive with your games." : "Click a game for its details; tick games to get info and art for just those.");
 }
 $("wii-scan").onclick = () => { const src = $("wii-src").value.trim(); store.set("wii-src", src); auto.wii = false;
   post("/api/wii/scan", { src, drive: $("wii-drive").value, sd: $("wii-sd").value }).then(kick).catch((e) => say(e.message)); };
+$("wii-art").onclick = () => {
+  const n = lsel.wii.size || st.library.games.length, sd = $("wii-sd").value;
+  if (!sd) return say("Choose the SD card first: USB Loader GX keeps its art and game info there.");
+  form("Get info & art", `From GameTDB, for ${lsel.wii.size ? "the " + n + " ticked" : "all " + n} game${n === 1 ? "" : "s"}, into USB Loader GX's folders on the SD card.`,
+    `<label class="check"><input type="checkbox" id="f-info" checked> Game info: titles, synopsis, players, controllers (wiitdb.xml)</label>
+     <label class="check"><input type="checkbox" id="f-cover" checked> 2D covers</label>
+     <label class="check"><input type="checkbox" id="f-cover3D" checked> 3D covers</label>
+     <label class="check"><input type="checkbox" id="f-full" checked> Full covers (front, spine and back)</label>
+     <label class="check"><input type="checkbox" id="f-disc" checked> Disc art</label>
+     <label class="check"><input type="checkbox" id="f-replace"> Replace art that is already there</label>`, "Get",
+    () => post("/api/wii/art", { sd, keys: [...lsel.wii], info: $("f-info").checked, replace: $("f-replace").checked,
+      kinds: ["cover", "cover3D", "full", "disc"].filter((k) => $("f-" + k).checked) }).then(kick));
+};
 
 // ---- PS2
-function ps2Shown() {
-  const f = $("ps2-find").value.trim().toLowerCase();
-  return (st?.view?.games || []).filter((g) => !f || g.name.toLowerCase().includes(f) || g.gid.toLowerCase().includes(f));
-}
-$("ps2-find").oninput = () => render();
 function renderPs2(v, busy, go) {
   const s = st.settings;
   fillDrive($("ps2-root"), st.drives, store.get("ps2-root", v.root || s.ps2_root), "— choose —", $("ps2-root-why"));
   go.classList.add("hide");
   const open = !!v.root;
-  $("ps2-lib").hidden = !open; $("ps2-addsec").hidden = !open;
+  $("ps2-lib").hidden = !open; $("ps2-addsec").hidden = !open; $("ps2-thmsec").hidden = !open;
   if (!open) { if (quiet()) say("Choose your OPL folder and press Open."); return; }
   if (!$("ps2-src").value) $("ps2-src").value = v.src || s.ps2_src || "";
-  const shown = ps2Shown();
-  for (const k of [...sel.ps2]) if (!v.games.some((g) => g.key === k)) sel.ps2.delete(k);
-  $("ps2-count").textContent = "· " + v.games.length + " game" + (v.games.length === 1 ? "" : "s") + (sel.ps2.size ? " · " + sel.ps2.size + " ticked" : "");
+  for (const k of [...lsel.ps2]) if (!v.games.some((g) => g.key === k)) lsel.ps2.delete(k);
+  for (const g of v.games) { g.title = g.name; g.mt = [g.gid, g.sub].filter(Boolean).join(" · "); }
+  $("ps2-count").textContent = "· " + v.games.length + " game" + (v.games.length === 1 ? "" : "s") + (lsel.ps2.size ? " · " + lsel.ps2.size + " ticked" : "");
   $("ps2-empty").hidden = v.games.length > 0;
-  $("ps2-rows").innerHTML = shown.map((g) => {
-    const on = sel.ps2.has(g.key);
-    const rd = g.redump === "verified" ? '<span class="good">✓ verified</span>' : g.redump === "different" ? '<span class="bad">' + esc(g.redump_text) + "</span>" : g.redump ? esc(g.redump_text) : '<span class="dimt">—</span>';
-    const info = g.info === "complete" ? '<span class="good">complete</span>' : esc(g.info || "—");
-    return '<tr class="pick" data-key="' + esc(g.key) + '"><td><input type="checkbox"' + (on ? " checked" : "") + (busy ? " disabled" : "") + ' tabindex="-1" style="pointer-events:none"></td>' +
-      '<td><div class="t">' + esc(g.name) + '</div><div class="meta">' + esc([g.gid || "no ID yet", g.sub, g.fmt, gb(g.size)].join(" · ")) + "</div></td>" +
-      '<td class="meta">' + info + '</td><td class="meta" title="' + esc(g.redump_detail) + '">' + rd + "</td><td>" + raCell(g) + "</td></tr>";
-  }).join("");
-  const n = sel.ps2.size, scope = n ? `the ${n} ticked` : "all";
-  $("ps2-fetch").textContent = `Fetch info (${n ? n : "all"})…`; $("ps2-redump").textContent = `Check Redump (${n ? n : "all"})…`; $("ps2-compress").textContent = `Compress (${n ? n : "all"})…`;
-  ["ps2-fetch", "ps2-redump", "ps2-compress"].forEach((id) => $(id).disabled = busy || !v.games.length);
-  $("ps2-rename").disabled = $("ps2-edit").disabled = busy || n !== 1;
-  // incoming
+  renderGrid("ps2");
+  const n = lsel.ps2.size;
+  $("ps2-scope").textContent = n ? `These act on the ${n} ticked game${n === 1 ? "" : "s"}.` : "These act on every game; tick some to narrow it.";
+  ["ps2-fetch", "ps2-redump", "ps2-compress", "ps2-artbtn"].forEach((id) => $(id).disabled = busy || !v.games.length);
   $("ps2-inc").hidden = !v.scanned && !v.incoming.length;
   $("ps2-inempty").hidden = !(v.scanned && !v.incoming.length);
+  if (v.incoming.length && !$("ps2-add").dataset.opened) { $("ps2-add").open = true; $("ps2-add").dataset.opened = "1"; }
   if (!auto.ps2in && v.scanned && !busy) { sel.ps2in = new Set(v.incoming.filter((g) => !g.there && !g.dup).map((g) => g.i)); auto.ps2in = true; }
   $("ps2-inrows").innerHTML = v.incoming.map((g) => {
     const can = !g.there && !g.dup && g.state !== "done";
     const dest = (g.cd ? "CD/" : "DVD/") + g.name + (g.kind === "zso" || g.kind === "cso" ? "." + g.kind : ".iso");
     return checkRow(sel.ps2in, g.i, can, busy, '<td><div class="t">' + esc(g.name) + '</div><div class="meta">' + esc([g.gid, g.cd ? "CD" : "DVD", g.kind.toUpperCase(), gb(g.size)].join(" · ")) + '</div><div class="meta" title="' + esc(g.path) + '">' + esc(g.file) + "</div></td><td>" + raCell(g) + "</td><td>" + stateCell(g, g.there && g.state !== "done" ? "a game with this ID is in the library" : "", "Will go to " + esc(dest) + (g.kind === "bin" ? " (made from the BIN)" : "")) + "</td>");
   }).join("");
+  renderThemes("ps2", $("ps2-themes"), true, "");
   const m = v.incoming.filter((g) => sel.ps2in.has(g.i) && !g.there && !g.dup && g.state !== "done").length;
   if (m) {
     go.classList.remove("hide"); go.disabled = busy;
     go.textContent = `Add ${m} game${m === 1 ? "" : "s"} to the OPL folder`;
     go.onclick = () => post("/api/ps2/add", { sel: [...sel.ps2in], fetch: $("ps2-autofetch").checked }).then(kick).catch((e) => say(e.message));
   }
-  if (quiet()) say("Click games to tick them (Shift-click for a range; double-click to edit info).");
+  if (quiet()) say("Click a game for its details; tick games to act on just those.");
 }
 $("ps2-open").onclick = () => { const root = $("ps2-root").value; if (!root || root === "__pick") return say("Choose your OPL folder first.");
-  sel.ps2.clear(); post("/api/ps2/open", { root }).then(kick).catch((e) => say(e.message)); };
+  lsel.ps2.clear(); post("/api/ps2/open", { root }).then(kick).catch((e) => say(e.message)); };
 $("ps2-scan").onclick = () => { const src = $("ps2-src").value.trim(); store.set("ps2-src", src); auto.ps2in = false;
   post("/api/ps2/scan", { src }).then(kick).catch((e) => say(e.message)); };
-$("ps2-rename").onclick = () => {
-  const g = st.view.games.find((x) => sel.ps2.has(x.key)); if (!g) return;
+function renameGame(g) {
   form("Rename", "The name OPL lists the game under (its file name). Settings, art and memory cards stay: OPL keeps them by game ID.",
     `<div><label class="k">Name</label><input type="text" id="f-name" maxlength="160" value="${esc(g.name)}"></div>`, "Rename",
-    () => post("/api/ps2/rename", { key: g.key, name: $("f-name").value }).then((r) => { sel.ps2.clear(); say(r.msg); refresh(); }));
-};
-async function editInfo() {
-  const g = st.view.games.find((x) => sel.ps2.has(x.key)); if (!g) return;
+    () => post("/api/ps2/rename", { key: g.key, name: $("f-name").value }).then((r) => { lsel.ps2.clear(); $("dr-x").click(); say(r.msg); refresh(); }));
+}
+async function editInfo(g) {
   let r; try { r = await post("/api/ps2/info_get", { key: g.key }); } catch (e) { return say(e.message); }
   const i = r.info, f = (k, l) => `<div><label class="k">${l}</label><input type="text" id="f-${k}" value="${esc(i[k])}"></div>`;
   form("Game info", r.gid + " · saved to CFG/" + r.gid + ".cfg",
@@ -476,79 +643,122 @@ async function editInfo() {
     () => { const info = {}; ["Title", "Genre", "Release", "Developer", "Publisher", "PlayersText", "RatingText", "Description"].forEach((k) => info[k] = $("f-" + k).value);
       return post("/api/ps2/info_save", { key: g.key, info }).then((x) => { say(x.msg); refresh(); }); });
 }
-$("ps2-edit").onclick = editInfo;
+function ps2Art() {
+  const n = lsel.ps2.size || st.view.games.length;
+  form("Get art", `For ${lsel.ps2.size ? "the " + n + " ticked" : "all " + n} game${n === 1 ? "" : "s"}, into the OPL folder's ART folder, named the way OPL looks for them.`,
+    `<label class="check"><input type="checkbox" id="f-COV" checked> Front covers (xlenore's PS2 covers)</label>
+     <label class="check"><input type="checkbox" id="f-SCR" checked> Screenshots (libretro thumbnails)</label>
+     <label class="check"><input type="checkbox" id="f-SCR2"> Title screens (libretro thumbnails)</label>
+     <label class="check"><input type="checkbox" id="f-replace"> Replace art that is already there</label>
+     <div class="meta">In OPL, turn on Display settings, Display covers.</div>`, "Get",
+    () => post("/api/ps2/art", { keys: [...lsel.ps2], replace: $("f-replace").checked, kinds: ["COV", "SCR", "SCR2"].filter((k) => $("f-" + k).checked) }).then(kick));
+}
+$("ps2-artbtn").onclick = ps2Art;
 $("ps2-fetch").onclick = () => {
-  const n = sel.ps2.size || st.view.games.length;
-  form("Fetch game info", `For ${sel.ps2.size ? "the " + n + " ticked" : "all " + n} game${n === 1 ? "" : "s"}, from the PS2 OPL CFG Database (info from ScreenScraper.fr). Only missing fields are added; your game settings are never changed.`,
+  const n = lsel.ps2.size || st.view.games.length;
+  form("Fetch game info", `For ${lsel.ps2.size ? "the " + n + " ticked" : "all " + n} game${n === 1 ? "" : "s"}, from the PS2 OPL CFG Database (info from ScreenScraper.fr). Only missing fields are added; your game settings are never changed.`,
     `<div class="grid2"><div><label class="k">Language</label><select id="f-lang"><option value="en">English</option><option value="fr">French</option></select></div><div></div></div>
      <label class="check"><input type="checkbox" id="f-replace"> Also replace info that is already there</label>
      <div class="meta">Where the database has nothing:</div>
      <label class="check"><input type="checkbox" id="f-libretro" checked> libretro database (psxdatacenter.com): genre, publisher, players, description…</label>
      <label class="check"><input type="checkbox" id="f-redump" checked> Redump's disc list: at least the title</label>`, "Fetch",
-    () => post("/api/ps2/fetch", { keys: [...sel.ps2], lang: $("f-lang").value, replace: $("f-replace").checked, libretro: $("f-libretro").checked, redump: $("f-redump").checked }).then(kick));
+    () => post("/api/ps2/fetch", { keys: [...lsel.ps2], lang: $("f-lang").value, replace: $("f-replace").checked, libretro: $("f-libretro").checked, redump: $("f-redump").checked }).then(kick));
 };
 $("ps2-redump").onclick = () => {
-  const games = st.view.games.filter((g) => !sel.ps2.size || sel.ps2.has(g.key));
+  const games = st.view.games.filter((g) => !lsel.ps2.size || lsel.ps2.has(g.key));
   const total = games.reduce((a, g) => a + g.size, 0), checked = games.filter((g) => g.redump).length;
   form("Check against Redump", `Each image is read in full (ZSO decompressed) and its checksum compared with Redump's list of good dumps: ${gb(total)} to read, roughly a minute per DVD game.`,
     `<div class="meta"><b class="good">verified</b>: an exact copy of a Redump disc<br><b class="bad">not a Redump dump</b>: patched, trimmed or damaged<br><b>size matches (CD)</b>: Redump lists CD games as .bin, so only the size can be compared<br><b>not in Redump</b>: a demo, prototype, homebrew or modified disc</div>` +
     (checked ? `<label class="check"><input type="checkbox" id="f-again"> Check again the ${checked} already checked</label>` : ""), "Check",
-    () => post("/api/ps2/redump", { keys: [...sel.ps2], again: $("f-again")?.checked || false }).then(kick));
+    () => post("/api/ps2/redump", { keys: [...lsel.ps2], again: $("f-again")?.checked || false }).then(kick));
 };
 $("ps2-compress").onclick = () => {
-  const games = st.view.games.filter((g) => (!sel.ps2.size || sel.ps2.has(g.key)) && g.iso && !g.zso);
+  const games = st.view.games.filter((g) => (!lsel.ps2.size || lsel.ps2.has(g.key)) && g.iso && !g.zso);
   if (!games.length) return say("Nothing to compress: these games are already ZSO.");
   form("Compress to ZSO", `${games.length} game${games.length === 1 ? "" : "s"}, ${gb(games.reduce((a, g) => a + g.size, 0))} of ISOs. Each ZSO is checked against its ISO before it counts. UDPFS Server serves ZSO with 'Compressed games' ticked; OPL reads ZSO over USB too.`,
     `<label class="check"><input type="checkbox" id="f-delete"> Delete each ISO once its ZSO has been checked</label>`, "Compress",
-    () => { const del = $("f-delete").checked; if (del && !confirm("Each ISO is deleted for good once its ZSO has been checked. Go ahead?")) return Promise.reject(new Error("")); return post("/api/ps2/compress", { keys: [...sel.ps2], delete: del }).then(kick); });
+    () => { const del = $("f-delete").checked; if (del && !confirm("Each ISO is deleted for good once its ZSO has been checked. Go ahead?")) return Promise.reject(new Error("")); return post("/api/ps2/compress", { keys: [...lsel.ps2], delete: del }).then(kick); });
 };
 
 // ---- N64
 function renderN64(v, busy, go) {
-  const s = st.settings;
-  fillDrive($("n64-sd"), st.drives, store.get("n64-sd", v.sd || s.n64_sd), "— choose —", $("n64-sd-why"));
+  const s = st.settings, lib = st.library;
+  fillDrive($("n64-sd"), st.drives, store.get("n64-sd", lib.sd || v.sd || s.n64_sd), "— choose —", $("n64-sd-why"));
+  if (!opened.n64 && $("n64-sd").value && !lib.sd && !busy) openLibrary("n64");
+  $("n64-libsec").hidden = !lib.sd;
+  for (const g of lib.games) g.mt = g.sub.split(" · ")[0];
+  libHeader("n64", lib, "ROM");
+  renderGrid("n64", true);
+  $("n64-libempty").hidden = !(lib.loaded && !lib.games.length);
+  $("n64-meta").disabled = busy || !lib.games.length;
   if (!$("n64-src").value) $("n64-src").value = v.src || s.n64_src || "";
   if (!$("n64-folder").dataset.init) { $("n64-folder").value = v.folder || s.n64_folder || "N64"; $("n64-folder").dataset.init = "1"; }
-  $("n64-menunote").innerHTML = (v.menu === "present" ? "A menu is on this card already (it is kept as sc64menu.n64.before-n64ra the first time it is replaced). " : "") +
-    (v.menu_local ? '<span class="good">Found the n64ra menu: </span><code>' + esc(v.menu_local) + "</code>" : "The n64ra menu is downloaded from its GitHub release.");
   if (!auto.n64 && v.scanned && !busy) { sel.n64 = new Set(v.games.filter(selectable).map((g) => g.i)); auto.n64 = true; }
   $("n64-list").hidden = !v.scanned && !v.games.length;
   $("n64-empty").hidden = !(v.scanned && !v.games.length);
+  if (v.games.length && !$("n64-add").dataset.opened) { $("n64-add").open = true; $("n64-add").dataset.opened = "1"; }
   const folder = $("n64-folder").value || "N64";
   $("n64-rows").innerHTML = v.games.map((g) => checkRow(sel.n64, g.i, selectable(g), busy,
-    '<td><div class="t">' + esc(g.ra_title || g.title) + '</div><div class="meta">' + esc([g.code, g.kind, gb(g.size)].join(" · ")) + '</div><div class="meta" title="' + esc(g.path) + '">' + esc(g.file) + "</div></td><td>" + raCell(g) + "</td><td>" +
+    '<td><div class="t">' + esc(g.ra_title || g.dest.replace(/\.z64$/, "")) + '</div><div class="meta">' + esc([g.code, g.kind, gb(g.size)].join(" · ")) + '</div><div class="meta" title="' + esc(g.path) + '">' + esc(g.file) + "</div></td><td>" + raCell(g) + "</td><td>" +
     stateCell(g, g.there ? g.there.replace(/^.*[\/\\]([^\/\\]+[\/\\][^\/\\]+)$/, "$1") : "", "Will go to " + esc(folder + "/" + g.dest) + (g.kind !== "z64" ? " (turned to .z64)" : "")) + "</td>")).join("");
-  $("n64-out").hidden = !v.report; $("n64-report").textContent = v.report;
-  const n = v.games.filter((g) => sel.n64.has(g.i) && selectable(g)).length, sd = $("n64-sd").value, menu = $("n64-menu").checked;
-  go.disabled = busy || !sd || (!n && !menu);
-  go.textContent = n && menu ? `Copy ${n} ROM${n === 1 ? "" : "s"} and the menu to the card` : n ? `Copy ${n} ROM${n === 1 ? "" : "s"} to the card` : menu ? "Put the n64ra menu on the card" : "Copy";
-  go.onclick = () => post("/api/n64/install", { sd, folder: $("n64-folder").value, sel: [...sel.n64], menu }).then(kick).catch((e) => say(e.message));
-  if (quiet()) say(!sd ? "Choose the SD card." : "Pick your ROMs folder and press Find ROMs.");
+  renderThemes("n64", $("n64-themes"), !!$("n64-sd").value, "Choose the SD card first.");
+  const n = v.games.filter((g) => sel.n64.has(g.i) && selectable(g)).length, sd = $("n64-sd").value;
+  go.disabled = busy || !sd || !n;
+  go.textContent = n ? `Copy ${n} ROM${n === 1 ? "" : "s"} to the card` : "Copy";
+  go.onclick = () => post("/api/n64/install", { sd, folder: $("n64-folder").value, sel: [...sel.n64] }).then(kick).catch((e) => say(e.message));
+  if (quiet()) say(!sd ? "Choose the SummerCart64's SD card." : "Click a game for its details; tick games to get info for just those.");
 }
-$("n64-menu").onchange = render; $("n64-folder").oninput = render;
+$("n64-folder").oninput = render;
 $("n64-scan").onclick = () => { const src = $("n64-src").value.trim(); auto.n64 = false;
   post("/api/n64/scan", { src, sd: $("n64-sd").value, folder: $("n64-folder").value }).then(kick).catch((e) => say(e.message)); };
+$("n64-meta").onclick = () => {
+  const n = lsel.n64.size || st.library.games.length;
+  form("Get info & box art", `From N64FlashcartMenu's metadata database, for ${lsel.n64.size ? "the " + n + " ticked" : "all " + n} game${n === 1 ? "" : "s"}: box art (front, back, top), cartridge art and description, into menu/metadata on the card where the menu reads them.`,
+    `<label class="check"><input type="checkbox" id="f-replace"> Replace what is already there</label>`, "Get",
+    () => post("/api/n64/meta", { keys: [...lsel.n64], replace: $("f-replace").checked }).then(kick));
+};
 
 // ---- Dreamcast
 function renderDc(v, busy, go) {
-  const s = st.settings;
-  fillDrive($("dc-sd"), st.drives, store.get("dc-sd", v.sd || s.dc_sd), "— choose —", $("dc-sd-why"));
+  const s = st.settings, lib = st.library;
+  fillDrive($("dc-sd"), st.drives, store.get("dc-sd", lib.sd || v.sd || s.dc_sd), "— choose —", $("dc-sd-why"));
+  if (!opened.dc && $("dc-sd").value && !lib.sd && !busy) openLibrary("dc");
+  if (!$("dc-gdmcm").dataset.init) { $("dc-gdmcm").value = st.gdmcm.path || ""; $("dc-gdmcm").dataset.init = "1"; }
+  $("dc-gdwhy").innerHTML = st.gdmcm.path ? (st.gdmcm.found ? '<span class="good">Found its openMenu folder.</span>' : '<span class="bad">No tools/openMenu/menu_data inside: choose GD MENU Card Manager\'s own folder.</span>') : '<span class="dimt">Needed for openMenu\'s art, info and themes.</span>';
+  $("dc-libsec").hidden = !lib.sd;
+  for (const g of lib.games) g.mt = g.sub.split(" · ")[0];
+  libHeader("dc", lib, "game");
+  renderGrid("dc", true);
+  $("dc-libempty").hidden = !(lib.loaded && !lib.games.length);
+  $("dc-libnote").textContent = lib.note || "";
+  $("dc-om").disabled = busy || !st.gdmcm.found;
   if (!$("dc-src").value) $("dc-src").value = v.src || s.dc_src || "";
   if (!auto.dc && v.scanned && !busy) { sel.dc = new Set(v.games.filter(selectable).map((g) => g.i)); auto.dc = true; }
   $("dc-list").hidden = !v.scanned && !v.games.length;
   $("dc-empty").hidden = !(v.scanned && !v.games.length);
+  if (v.games.length && !$("dc-add").dataset.opened) { $("dc-add").open = true; $("dc-add").dataset.opened = "1"; }
   $("dc-rows").innerHTML = v.games.map((g) => checkRow(sel.dc, g.i, selectable(g), busy,
     '<td><div class="t">' + esc(g.name) + '</div><div class="meta">' + esc([g.product, g.fmt, gb(g.size)].filter(Boolean).join(" · ")) + '</div><div class="meta" title="' + esc(g.path) + '">' + esc(g.file) + "</div></td><td>" + raCell(g) + "</td><td>" +
     stateCell(g, g.there ? "folder " + g.there : "", "Will get the next free folder") + "</td>")).join("");
-  $("dc-card").innerHTML = v.sd ? (v.card.length ? v.card.length + " game" + (v.card.length === 1 ? "" : "s") + " on the card already." : "No games on the card yet.") + (v.has_menu ? "" : ' <span class="warn">No folder 01 (openMenu) on this card: set it up with GD MENU Card Manager.</span>') : "";
+  renderThemes("dc", $("dc-themes"), st.gdmcm.found, "Choose GD MENU Card Manager's folder first.");
   const n = v.games.filter((g) => sel.dc.has(g.i) && selectable(g)).length, sd = $("dc-sd").value;
   go.disabled = busy || !sd || !n;
   go.textContent = n ? `Copy ${n} disc${n === 1 ? "" : "s"} to the card` : "Copy";
   go.onclick = () => post("/api/dc/install", { sd, sel: [...sel.dc] }).then(kick).catch((e) => say(e.message));
-  if (quiet()) say(!sd ? "Choose the GDEMU SD card." : "Pick your discs folder and press Find discs.");
+  if (quiet()) say(!sd ? "Choose the GDEMU SD card." : "Click a game for its details. After adding games or art, press Save Changes in GD MENU Card Manager.");
 }
 $("dc-scan").onclick = () => { const src = $("dc-src").value.trim(); auto.dc = false;
   post("/api/dc/scan", { src, sd: $("dc-sd").value }).then(kick).catch((e) => say(e.message)); };
+async function setGdmcm(p) {
+  $("dc-gdmcm").value = p;
+  try { const r = await post("/api/dc/gdmcm", { path: p }); say(r.msg); } catch (e) { say(e.message); }
+  refresh();
+}
+$("dc-gdmcm").onchange = () => setGdmcm($("dc-gdmcm").value.trim());
+$("dc-gdpick").onclick = async () => { const p = await pickFolder("GD MENU Card Manager's folder", $("dc-gdmcm").value.trim()); if (p) setGdmcm(p); };
+$("dc-om").onclick = () => form("Update openMenu's art & info", "Downloads openMenu's latest box art, icons and game info (BOX.DAT, ICON.DAT and META.DAT, about 120 MB) into GD MENU Card Manager. Then press Save Changes there with the GDEMU card in.",
+  '<div class="meta">The files you have now are kept beside them as .before-retro-shelf the first time.</div>', "Download",
+  () => post("/api/dc/openmenu", {}).then(kick));
 
 // ---- Settings
 function renderSettings(go) {
@@ -561,17 +771,15 @@ function renderSettings(go) {
 }
 $("set-save").onclick = () => post("/api/settings", { ra_user: $("set-user").value, ra_key: $("set-key").value })
   .then(() => { $("set-key").value = ""; $("set-msg").textContent = "Saved."; refresh(); }).catch((e) => $("set-msg").textContent = e.message);
-$("quit").onclick = (e) => { e.preventDefault(); post("/api/quit").then(() => { document.body.innerHTML = '<main><h1><span>Retro</span> Shelf</h1><p class="sub">Closed. You can close this tab.</p></main>'; }); };
+$("quit").onclick = (e) => { e.preventDefault(); post("/api/quit").then(() => { document.body.innerHTML = '<main><h1><span>Retro</span> Shelf</h1><p class="sub">Closed. You can close this window.</p></main>'; }); };
 
 // ---------------------------------------------------------- dialogs
 let lsPath = "", lsDone = null;
 function browse(title, start) {
-  return new Promise((resolve) => {
-    $("br-title").textContent = title; lsDone = resolve; ls(start); $("dlg-browse").showModal();
-  });
+  return new Promise((resolve) => { $("br-title").textContent = title; lsDone = resolve; ls(start); $("dlg-browse").showModal(); });
 }
 async function ls(path) {
-  const j = await (await fetch("/api/ls?path=" + encodeURIComponent(path), { cache: "no-store" })).json();
+  const j = await (await fetch("/api/ls?path=" + encodeURIComponent(path || ""), { cache: "no-store" })).json();
   lsPath = j.path; $("br-path").textContent = j.path;
   const items = [];
   if (j.parent && j.parent !== j.path) items.push('<div data-p="' + esc(j.parent) + '">⬑ Up</div>');
@@ -584,8 +792,7 @@ async function ls(path) {
 $("br-list").onclick = (e) => { const p = e.target.closest("div[data-p]"); if (p) ls(p.dataset.p); };
 $("br-ok").onclick = () => { $("dlg-browse").close(); lsDone && lsDone(lsPath); lsDone = null; };
 document.querySelectorAll("[data-close]").forEach((b) => b.onclick = () => { const d = b.closest("dialog"); d.close(); if (d.id === "dlg-browse" && lsDone) { lsDone(""); lsDone = null; } });
-document.querySelectorAll("[data-browse]").forEach((b) => b.onclick = async () => { const inp = $(b.dataset.browse); const p = await browse("Choose a folder", inp.value.trim()); if (p) { inp.value = p; store.set(inp.id, p); } });
-
+document.querySelectorAll("[data-browse]").forEach((b) => b.onclick = async () => { const inp = $(b.dataset.browse); const p = await pickFolder("Choose a folder", inp.value.trim()); if (p) { inp.value = p; store.set(inp.id, p); } });
 function form(title, sub, body, ok, fn) {
   $("fm-title").textContent = title; $("fm-sub").textContent = sub; $("fm-body").innerHTML = body; $("fm-ok").textContent = ok; $("fm-note").textContent = "";
   $("fm-ok").onclick = () => fn().then(() => $("dlg-form").close()).catch((e) => { if (e.message) $("fm-note").textContent = e.message; });

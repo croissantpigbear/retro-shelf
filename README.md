@@ -1,9 +1,12 @@
 # Retro Shelf
 
 Puts your games on the drives and SD cards of console loaders, the way
-each loader wants them, and checks every game against
-RetroAchievements. One app, one page in your browser, a tab per console.
-Drives are only looked at, never formatted or wiped.
+each loader wants them, with their info and art where each loader looks
+for it, and our themes; checks every game against RetroAchievements. One
+app in its own window, a tab per console. Choose a drive or card and it
+shows the games already there, with cover, description, players,
+controllers and their RetroAchievements status. Drives are only looked
+at, never formatted or wiped.
 
 | Tab | Where the games go | What it does |
 |---|---|---|
@@ -11,6 +14,15 @@ Drives are only looked at, never formatted or wiped.
 | PS2 | The OPL folder (USB drive, or what UDPFS Server serves) | Add ISO/ZSO/CSO and CD games as BIN/CUE (made into ISO) to DVD/CD; rename, edit or fetch game info, check against Redump, compress to ZSO (this is OPL Library from udpfs-server) |
 | N64 | The SummerCart64's SD card | ROMs as .z64 (v64/n64 turned around), and the n64ra menu |
 | Dreamcast | GDEMU's SD card | GDI and CDI into numbered folders with `name.txt`; then GD MENU Card Manager's Save Changes rebuilds openMenu |
+
+Info, art and themes per console:
+
+| Tab | Info and art (where it goes) | Themes |
+|---|---|---|
+| Wii & GameCube | GameTDB: `wiitdb.xml` and 2D, 3D, full and disc art into `apps/usbloader_gx/` on the SD card | (none yet) |
+| PS2 | PS2 OPL CFG Database and libretro for `CFG/<ID>.cfg`; covers (xlenore/ps2-covers), screenshots and title screens (libretro-thumbnails) into `ART/<ID>_COV/SCR/SCR2.jpg` | Trophy Night, Shelf into `THM/` |
+| N64 | N64FlashcartMenu's metadata database into `menu/metadata/` | the n64ra menu in Trophy Night or Gold Rush |
+| Dreamcast | openMenu's databases (BOX.DAT, ICON.DAT, META.DAT) into GD MENU Card Manager | Trophy Night, Gold Rush (Folders themes) into GD MENU Card Manager |
 
 Each game gets a RetroAchievements verdict: **Supported** (RA knows this
 dump), **Other version** (RA has the game, not this dump: it lists the
@@ -40,11 +52,14 @@ brings `dolphin-tool`); NKit needs `nkit2iso`.
 
 ## Layout
 
-- `retro_shelf.pyw`: starts the server (127.0.0.1 only) and the browser.
+- `retro_shelf.pyw`: starts the server (127.0.0.1 only) and the app's
+  window (pywebview), or the browser without it.
 - `shelf/server.py`: the page's requests; `shelf/common.py`: drives, file
   systems, settings, the job runner.
 - `shelf/wii.py`, `ps2.py`, `n64.py`, `dc.py`: one per tab.
 - `shelf/rahash.py`: RetroAchievements hashes; `shelf/ra.py`: RA's Web API.
+- `shelf/meta.py`: game info and art sources, cached; `shelf/themes.py`
+  and `shelf/data/themes/`: our themes with their previews.
 - `shelf/ps2lib/`: `game_info.py` and `zso_tool.py` from udpfs-server,
   `compressed_iso/` from rickgaiser/neutrino (AFL-3.0).
 - `shelf/data/wiibora_stub.bin`: Wiibora's stub (from wiibora's

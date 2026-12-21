@@ -8,10 +8,10 @@ import threading
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import common, dc, n64, ps2, ra, wii
+from . import common, dc, n64, ps2, ra, themes, wii
 from .common import JOB
 
-VERSION = "1.0"
+VERSION = "1.1"
 WEB = os.path.join(os.path.dirname(common.HERE), "web")
 NEEDS = {"wii": ("ulgx", "fat32"), "ps2": ("opl", None), "n64": ("card", None), "dc": ("card", None)}
 QUIT = threading.Event()
@@ -31,7 +31,37 @@ def state(c):
           "settings": {k: v for k, v in common.settings().items() if k != "ra_key"}}
     if c in NEEDS:
         st["view"] = _view(c)
+        s = common.settings()
+        if c == "wii":
+            st["library"] = wii.library_view()
+            st["themes"] = []
+        elif c == "ps2":
+            st["themes"] = _themes(c, ps2.STATE["root"])
+        elif c == "n64":
+            st["library"] = n64.library_view()
+            st["themes"] = _themes(c, n64.LIB["sd"] or s.get("n64_sd", ""))
+        elif c == "dc":
+            st["library"] = dc.library_view()
+            g = s.get("dc_gdmcm", "")
+            st["gdmcm"] = {"path": g, "found": bool(themes.gdmcm_theme_dir(g))}
+            st["themes"] = _themes(c, g)
     return st
+
+
+def _themes(c, target):
+    out = []
+    for t in themes.view(c, target):
+        out.append(dict(t, preview=common.img(themes.preview_path(c, t["id"]))))
+    return out
+
+
+def _then_library(fn, lib, *largs):
+    def run(*a):
+        r = fn(*a)
+        if not JOB.cancel.is_set():
+            lib(*largs)
+        return r
+    return run
 
 
 def check_folder(path, needs, what):
@@ -48,7 +78,26 @@ def action(c, a, b):
     """Returns (status, json)."""
     sel = [int(x) for x in b.get("sel", []) if str(x).lstrip("-").isdigit()]
     keys = list(b.get("keys", []))
+    if a == "theme":
+        target = {"ps2": ps2.STATE["root"], "n64": b.get("sd") or n64.LIB["sd"],
+                  "dc": common.settings().get("dc_gdmcm", "")}.get(c, "")
+        if JOB.busy():
+            raise RuntimeError("Wait for the running job to finish.")
+        return {"msg": themes.install(c, b.get("id", ""), target)}
     if c == "wii":
+        if a == "library":
+            drive, sd = b.get("drive", ""), b.get("sd", "")
+            if not os.path.isdir(drive):
+                raise RuntimeError("Choose the USB drive.")
+            common.update_settings(wii_drive=drive, wii_sd=sd)
+            return JOB.start(c, "Reading the drive", wii.open_library, drive, sd)
+        if a == "art":
+            if not wii.LIB["drive"]:
+                raise RuntimeError("Open the drive first.")
+            if b.get("sd"):
+                wii.LIB["sd"] = b["sd"]
+            return JOB.start(c, "Getting info and art", wii.fetch_art, keys, b.get("kinds", []), bool(b.get("info")),
+                             bool(b.get("replace")))
         if a == "scan":
             src = b.get("src", "").strip()
             if not os.path.isdir(src):
@@ -62,7 +111,7 @@ def action(c, a, b):
             if sd:
                 check_folder(sd, "fat32", "SD card")
             common.update_settings(wii_drive=drive, wii_sd=sd)
-            return JOB.start(c, "Setting up", wii.install, drive, sd, sel)
+            return JOB.start(c, "Setting up", _then_library(wii.install, wii.open_library, drive, sd), drive, sd, sel)
     elif c == "ps2":
         if a == "open":
             root = check_folder(b.get("root", "").strip(), "opl", "OPL folder")
@@ -92,9 +141,20 @@ def action(c, a, b):
                              bool(b.get("replace")), src)
         if a == "redump":
             return JOB.start(c, "Checking against Redump", ps2.check_redump, keys, bool(b.get("again")))
+        if a == "art":
+            return JOB.start(c, "Getting art", ps2.fetch_art, keys, [k for k in b.get("kinds", []) if k in ps2.ART_KINDS],
+                             bool(b.get("replace")))
         if a == "compress":
             return JOB.start(c, "Compressing", ps2.compress, keys, bool(b.get("delete")))
     elif c == "n64":
+        if a == "library":
+            sd = check_folder(b.get("sd", ""), "card", "SD card")
+            common.update_settings(n64_sd=sd)
+            return JOB.start(c, "Reading the card", n64.open_library, sd)
+        if a == "meta":
+            if not n64.LIB["sd"]:
+                raise RuntimeError("Open the card first.")
+            return JOB.start(c, "Getting info and box art", n64.fetch_meta, keys, bool(b.get("replace")))
         if a == "scan":
             src = b.get("src", "").strip()
             if not os.path.isdir(src):
@@ -105,8 +165,21 @@ def action(c, a, b):
             sd = check_folder(b.get("sd", ""), "card", "SD card")
             folder = common.clean_name(b.get("folder", "N64") or "N64") or "N64"
             common.update_settings(n64_sd=sd, n64_folder=folder)
-            return JOB.start(c, "Copying", n64.install, sd, folder, sel, bool(b.get("menu")))
+            return JOB.start(c, "Copying", _then_library(n64.install, n64.open_library, sd), sd, folder, sel, False)
     elif c == "dc":
+        if a == "library":
+            sd = check_folder(b.get("sd", ""), "card", "SD card")
+            common.update_settings(dc_sd=sd)
+            return JOB.start(c, "Reading the card", dc.open_library, sd)
+        if a == "gdmcm":
+            p = b.get("path", "").strip()
+            common.update_settings(dc_gdmcm=p)
+            if not themes.gdmcm_theme_dir(p):
+                raise RuntimeError("No tools/openMenu/menu_data inside that folder: choose GD MENU Card Manager's own folder.")
+            return {"msg": "GD MENU Card Manager found."}
+        if a == "openmenu":
+            return JOB.start(c, "Updating openMenu's art and info", dc.update_openmenu,
+                             common.settings().get("dc_gdmcm", ""))
         if a == "scan":
             src = b.get("src", "").strip()
             if not os.path.isdir(src):
@@ -116,7 +189,7 @@ def action(c, a, b):
         if a == "install":
             sd = check_folder(b.get("sd", ""), "card", "SD card")
             common.update_settings(dc_sd=sd)
-            return JOB.start(c, "Copying", dc.install, sd, sel)
+            return JOB.start(c, "Copying", _then_library(dc.install, dc.open_library, sd), sd, sel)
     raise RuntimeError("unknown request")
 
 
@@ -168,6 +241,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, open(os.path.join(WEB, "index.html"), "rb").read(), "text/html; charset=utf-8")
         if u.path == "/icon.png":
             return self._send(200, open(os.path.join(WEB, "icon.png"), "rb").read(), "image/png")
+        if u.path == "/api/img":
+            p = q.get("p", [""])[0]
+            if p in common.IMAGES and os.path.isfile(p):
+                ext = p.lower().rsplit(".", 1)[-1]
+                return self._send(200, open(p, "rb").read(), "image/png" if ext == "png" else "image/jpeg")
+            return self._send(404, {"error": "not found"})
         if u.path == "/api/state":
             return self._send(200, state(q.get("c", ["wii"])[0]))
         if u.path == "/api/ls":
