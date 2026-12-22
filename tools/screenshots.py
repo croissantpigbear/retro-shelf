@@ -19,10 +19,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 os.environ["HOME"] = tempfile.mkdtemp()      # not this computer's settings or key
-from shelf import common, server  # noqa: E402
+from shelf import common, loader, server  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 GB = 10 ** 9
+NEW = loader.status(tempfile.mkdtemp())["new"]      # the USB Loader GX RA that comes along
 # title, two colours, motif
 GAMES = [
     ("Attic Detective", "#3b2a5c", "#c9824a", "window"), ("Bramble Kart", "#1f5d46", "#d8c14a", "road"),
@@ -178,7 +179,7 @@ def demo(st, c, adding):
         st["view"] = {"src": "/Users/you/Games/Wii" if adding else "", "drive": "/games", "sd": "/wii-sd", "scanned": adding,
                       "sdreport": "", "games": new}
         st.update(ips=["192.168.1.20"], sd_target="192.168.1.20",
-                  loader={"state": "current", "version": "ra15", "new": "ra15", "kept": ""})
+                  loader={"state": "current", "version": NEW, "new": NEW, "kept": ""})
         for t in st["themes"]:
             t["installed"] = t["id"] == "TrophyNight"
     if c == "ps2":

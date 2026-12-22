@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from . import common, dc, loader, n64, ps2, ra, themes, wii
 from .common import JOB
 
-VERSION = "1.9"
+VERSION = "1.10"
 WEB = os.path.join(os.path.dirname(common.HERE), "web")
 NEEDS = {"wii": ("ulgx", "fat32"), "ps2": ("opl", None), "n64": ("card", None), "dc": ("card", None)}
 QUIT = threading.Event()

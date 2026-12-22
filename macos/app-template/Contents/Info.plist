@@ -6,7 +6,7 @@
   <key>CFBundleDisplayName</key><string>Retro Shelf</string>
   <key>CFBundleIdentifier</key><string>local.retroshelf.app</string>
   <key>CFBundleVersion</key><string>1.1</string>
-  <key>CFBundleShortVersionString</key><string>1.9</string>
+  <key>CFBundleShortVersionString</key><string>1.10</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleExecutable</key><string>Retro Shelf</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
