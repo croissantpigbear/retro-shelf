@@ -1,5 +1,7 @@
 # Retro Shelf
 
+<img src="icon.png" width="128" alt="">
+
 Puts your games on the drives and SD cards of console loaders, the way
 each loader wants them, with their info and art where each loader looks
 for it, and our themes; checks every game against RetroAchievements. One
@@ -38,10 +40,15 @@ of the disc, which lands in the update partition), so the file hashes
 as the disc does: no hash fix-ups needed for xeRAbora. The hash is checked
 after writing and handed to xeRAbora.
 
+It has no games and gets none: you bring your own. Not affiliated with
+RetroAchievements, Nintendo, Sony, Sega or the makers of the loaders.
+
 ## Downloads
 
 Mac (Intel and Apple silicon) and Windows, with Python inside: see
-Releases. They unpack RVZ, WIA and NKit themselves, with `nodtool` and
+[Releases](https://github.com/croissantpigbear/retro-shelf/releases). Neither
+is signed by Apple or Microsoft; the read-me in each zip says how to open it
+the first time. They unpack RVZ, WIA and NKit themselves, with `nodtool` and
 `nkit2iso` (`vendor/tools/`). Before macOS 12, RVZ and WIA need
 [Dolphin](https://dolphin-emu.org) installed instead.
 
@@ -69,3 +76,7 @@ Releases. They unpack RVZ, WIA and NKit themselves, with `nodtool` and
 - `web/index.html`: the page.
 - `tests/`: hash tests against rcheevos, a stand-in RA server, a small
   ISO 9660 writer for test discs.
+
+## Licence
+
+MIT; the parts by others keep theirs. [LICENSE](LICENSE) lists them.

@@ -25,9 +25,20 @@ Third-party parts keep their own licences:
   License 3.0 (shelf/ps2lib/compressed_iso/LICENSE-AFL.txt).
 - shelf/data/loader/: USB Loader GX RA, an unofficial build of USB Loader GX
   (GPL 3), https://github.com/wiidev/usbloadergx; the source of this build is in
-  https://github.com/croissantpigbear/usbloadergx-ra.
+  https://github.com/croissantpigbear/usbloadergx-ra, and of the two pieces in
+  its data/binary/ in wii/ of https://github.com/croissantpigbear/xerabora. All
+  of it is also in USBLoaderGX-RA-source.zip, beside the downloads under Releases.
+- shelf/data/themes/n64/: the n64ra menu, a changed N64FlashcartMenu (AGPL 3),
+  https://github.com/Polprzewodnikowy/N64FlashcartMenu; the source of this one
+  is the n64ra branch of https://github.com/croissantpigbear/N64FlashcartMenu.
+- shelf/data/themes/wii/: themes made from USB Loader GX's own pictures (GPL 3);
+  theme-maker/ in the loader's source makes them.
+- Fonts inside the themes: Chakra Petch and Barlow (SIL Open Font License),
+  Inter; their licences are in the theme zips.
 - vendor/tools/: nodtool (MIT or Apache 2.0) and nkit2iso (MIT); see the
   LICENSE files there.
-- vendor/wheels/: lz4 for Python (BSD 3-Clause), from PyPI.
+- vendor/wheels/, all from PyPI, each with its licence inside: lz4, pywebview
+  and pycparser (BSD 3-Clause); Pillow (MIT-CMU); pyobjc, pythonnet, clr_loader,
+  bottle and proxy_tools (MIT); cffi (MIT-0); typing_extensions (PSF 2.0).
 - The bundled Python in the downloads: python-build-standalone (PSF and the
   licences it lists).

@@ -11,8 +11,7 @@ Nothing to install: Python is included (Intel and Apple silicon).
    and choose Open.)
    Or in Terminal:  xattr -dr com.apple.quarantine "/Applications/Retro Shelf.app"
 
-3. It opens in your browser. A small window stays open while it runs;
-   close it to quit. If macOS asks to let it read a removable volume, say
+3. It opens in its own window; close it to quit. If macOS asks to let it read a removable volume, say
    Allow.
 
 RetroAchievements: put your username and Web API key (retroachievements.org,
