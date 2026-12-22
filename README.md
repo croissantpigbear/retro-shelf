@@ -10,7 +10,7 @@ at, never formatted or wiped.
 
 | Tab | Where the games go | What it does |
 |---|---|---|
-| Wii & GameCube | USB Loader GX's drive, and the SD card | ISO, WBFS, RVZ, WIA, NKit → `wbfs/Title [ID6]/ID6.wbfs` (split for FAT32); GameCube → `games/Title [ID6]/game.iso` for Nintendont; the address of the computer running xeRAbora (with Wii support: [wiira](https://github.com/croissantpigbear/wiira)) into USB Loader GX RA's settings; installs or updates USB Loader GX RA itself, keeping settings, covers and themes |
+| Wii & GameCube | USB Loader GX's drive, and the SD card | ISO, WBFS, RVZ, WIA, NKit → `wbfs/Title [ID6]/ID6.wbfs` (split for FAT32); GameCube → `games/Title [ID6]/game.iso` for Nintendont; the address of the computer running xeRAbora (our fork, with Wii support: [xerabora](https://github.com/croissantpigbear/xerabora)) into USB Loader GX RA's settings; installs or updates USB Loader GX RA itself, keeping settings, covers and themes |
 | PS2 | The OPL folder (USB drive, or what UDPFS Server serves) | Add ISO/ZSO/CSO and CD games as BIN/CUE (made into ISO) to DVD/CD; rename, edit or fetch game info, check against Redump, compress to ZSO (this is OPL Library from udpfs-server) |
 | N64 | The SummerCart64's SD card | ROMs as .z64 (v64/n64 turned around), and the n64ra menu |
 | Dreamcast | GDEMU's SD card | GDI and CDI into numbered folders with `name.txt`; then GD MENU Card Manager's Save Changes rebuilds openMenu |
