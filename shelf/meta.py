@@ -171,6 +171,7 @@ CONTROL_NAMES = {"wiimote": "Wii Remote", "nunchuk": "Nunchuk", "classiccontroll
 
 
 def wii_fields(info):
+    """GameTDB's info as [label, text] rows for the page."""
     f = []
     if info.get("developer") or info.get("publisher"):
         f.append(["Made by", " / ".join(x for x in (info.get("developer"), info.get("publisher")) if x)])

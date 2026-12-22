@@ -91,6 +91,8 @@ def folder_name(g):
 
 
 def find_on_drive(g, drive):
+    """Where this disc already is on the drive, or "". Goes by the ID in the
+    folder's name, as the loaders do."""
     if not drive:
         return ""
     base = os.path.join(drive, "games" if g["kind"] == "GameCube" else "wbfs")
@@ -141,6 +143,8 @@ def check_ra(g):
 
 
 def scan(src, drive):
+    """Lists the discs in a folder, then hashes each and asks
+    RetroAchievements. The list is shown as soon as it is read."""
     games = []
     STATE.update(src=src, drive=drive, games=games, scanned=False, sdreport="")
     found = []
@@ -222,6 +226,8 @@ def usage(img):
 
 
 class SplitWriter:
+    """Writes ID.wbfs, going on in ID.wbf1, .wbf2... at SPLIT bytes: FAT32 has no
+    room for a file of 4 GB."""
     def __init__(self, base):
         self.base, self.f, self.part, self.at = base, None, 0, 0
 
@@ -258,6 +264,8 @@ class SplitWriter:
 
 
 def write_wbfs(g, src, base):
+    """Writes a disc image as WBFS: only the blocks the game uses, and at the
+    front the table that says where each went."""
     img = rahash.open_image(src)
     w = SplitWriter(base)
     try:
@@ -294,6 +302,7 @@ def write_wbfs(g, src, base):
 
 
 def copy_file(g, src, dst):
+    """Copies with progress; nothing is left behind when it is stopped."""
     g["total"], g["done"] = os.path.getsize(src), 0
     try:
         with open(src, "rb") as i, open(dst, "wb") as o:
@@ -361,6 +370,9 @@ def remember_hash(gid, md5):
 
 
 def install_one(g, drive):
+    """Puts one game on the drive: unpacks it when it is packed, writes it, and
+    reads the copy back to compare its hash with the original's. What went
+    wrong ends up in the game's note."""
     name = folder_name(g)
     tmp = ""
     try:
@@ -461,6 +473,8 @@ def sd_target(sd):
 
 
 def setup_sd(sd, ip=""):
+    """Writes this computer's address into USB Loader GX RA's settings on the SD
+    card and leaves the rest of the file alone. Returns what to tell the user."""
     if not os.path.exists(os.path.join(sd, LOADER, "boot.dol")):
         return ("USB Loader GX is not on this card (apps/usbloader_gx/boot.dol). "
                 "Install USB Loader GX RA with the button under Drives, then do this again.")
@@ -492,6 +506,7 @@ def setup_sd(sd, ip=""):
 
 
 def install(drive, sd, sel, ip=""):
+    """The Copy button: the selected games onto the drive, then the SD card."""
     games = STATE["games"]
     STATE.update(drive=drive, sd=sd, sdreport="")
     todo = []
@@ -531,6 +546,7 @@ def install(drive, sd, sel, ip=""):
 
 
 def view():
+    """What the page shows of the Add games tab."""
     out = []
     for g in STATE["games"]:
         done = g["done"]
@@ -556,6 +572,7 @@ ULGX_ART = {"cover3D": "images", "cover": "images/2D", "full": "images/full", "d
 
 
 def _drive_games(drive):
+    """The Wii and GameCube games on a drive, by their folders."""
     out = []
     for sub, kind in (("wbfs", "Wii"), ("games", "GameCube")):
         base = os.path.join(drive, sub)
@@ -602,6 +619,8 @@ def _cached_cover(gid):
 
 
 def open_library(drive, sd):
+    """The games already on the drive, with GameTDB's info and whether
+    RetroAchievements has them."""
     LIB.update(drive=drive, sd=sd, games=[], loaded=False, note="")
     JOB.say("Reading the drive")
     games = _drive_games(drive)
@@ -629,6 +648,8 @@ def open_library(drive, sd):
 
 
 def fetch_art(keys, kinds, info, replace):
+    """Covers, and with info GameTDB's game list, onto the SD card where USB
+    Loader GX looks for them. What is there stays unless replace is set."""
     sd = LIB["sd"]
     if not sd:
         raise RuntimeError("Choose the SD card: USB Loader GX keeps its art and game info there.")
@@ -672,6 +693,7 @@ def fetch_art(keys, kinds, info, replace):
 
 
 def library_view():
+    """What the page shows of the Library tab."""
     out = []
     for g in LIB["games"]:
         info = g.get("info") or {}
@@ -711,6 +733,7 @@ def ra_plan(keys):
 
 
 def ra_apply(keys):
+    """Renames game folders to RetroAchievements' titles, as ra_plan() lists them."""
     done, msgs = 0, []
     plan = ra_plan(keys)
     for i, p in enumerate(plan):

@@ -115,6 +115,8 @@ def open_library(root):
 
 
 def background_ids(todo):
+    """Reads the game IDs and hashes that are not known yet, keeps them, and
+    asks RetroAchievements about every game."""
     ids, hashes = _cache("ids"), _cache("hashes")
     games = list(STATE["games"].values())
     for i, g in enumerate(todo):
@@ -145,6 +147,8 @@ def background_ids(todo):
 
 
 def rename(key, new):
+    """Renames a game's files (an ISO and its ZSO together), all or none, and
+    moves what is remembered about it to the new name."""
     root = STATE["root"]
     g = STATE["games"].get(key)
     if g is None:
@@ -203,6 +207,7 @@ def info_get(key):
 
 
 def info_save(key, values):
+    """Saves the info edited in the page to the .cfg OPL reads. The old file is kept."""
     g = STATE["games"].get(key)
     if g is None or not g["gid"]:
         raise RuntimeError("This game's ID is not known.")
@@ -225,6 +230,7 @@ def _pick(keys):
 
 
 def fetch_info(keys, lang, replace, sources):
+    """Fills in the .cfg files from the databases; replace: also what is there."""
     root = STATE["root"]
     games = _pick(keys)
     targets = [(g["sub"], g["files"][0], g["path"]) for g in games if g["files"]]
@@ -243,6 +249,8 @@ def fetch_info(keys, lang, replace, sources):
 
 
 def check_redump(keys, again):
+    """Compares games with Redump's list of good dumps. Reads each whole game, so
+    the result is kept and only redone with again."""
     games = [g for g in _pick(keys) if again or not g["redump"]]
     if not games:
         return "These games have been checked already (tick 'Check again' to redo them)."
@@ -283,6 +291,7 @@ def check_redump(keys, again):
 
 
 def compress(keys, delete):
+    """ISO to ZSO, checked before it counts. With delete the ISO goes afterwards."""
     try:
         from .ps2lib import zso_tool
     except Exception as e:
@@ -376,6 +385,7 @@ def probe_source(path):
 
 
 def scan_source(src):
+    """Lists the PS2 discs in a folder that could be added."""
     STATE.update(src=src, incoming=[], scanned=False)
     found = []
     for root, dirs, files in os.walk(src):
@@ -426,6 +436,7 @@ def opl_name(title):
 
 
 def _bin_to_iso(it, dst):
+    """Writes the ISO inside a CD's .bin: the 2048 bytes of data in each sector."""
     t = rahash.open_bin_track(it["data"])
     if t is None:
         raise RuntimeError("could not read the .bin")
@@ -456,6 +467,8 @@ def _bin_to_iso(it, dst):
 
 
 def add_games(sel, fetch):
+    """Copies the selected discs into the OPL folder, CD or DVD, and checks each
+    copy's hash. With fetch it gets their info and art too."""
     root = STATE["root"]
     items = [it for it in STATE["incoming"] if it["i"] in sel and not it["there"] and not it["dup"]]
     added = []
@@ -520,6 +533,7 @@ def add_games(sel, fetch):
 
 
 def view():
+    """What the page shows: the library and the discs that could be added."""
     games = sorted(STATE["games"].values(), key=lambda g: g["name"].lower())
     out = []
     for g in games:
@@ -568,6 +582,7 @@ def details(g):
 
 
 def fetch_art(keys, kinds, replace):
+    """Pictures into ART, named and sized as OPL wants them."""
     games = [g for g in _pick(keys) if g.get("gid")]
     if not games:
         return "No games with a game ID to get art for."
@@ -619,6 +634,7 @@ def ra_plan(keys):
 
 
 def ra_apply(keys):
+    """Renames games to RetroAchievements' titles, as ra_plan() lists them."""
     done, msgs = 0, []
     plan = ra_plan(keys)
     for i, p in enumerate(plan):

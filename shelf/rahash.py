@@ -153,6 +153,7 @@ def _msf_sector(h):
 
 
 class Track:
+    """A CD track as rcheevos' cdreader sees it: where each sector's data is."""
     def __init__(self, img, sector_size=0, header=0, first=0, raw_data=2048):
         self.img, self.sector_size, self.header, self.first, self.raw_data = img, sector_size, header, first, raw_data
 
@@ -405,6 +406,7 @@ def psx(path):
 
 
 def n64(path):
+    """A ROM's hash, in the N64's own byte order whatever the file's is."""
     with open(path, "rb") as f:
         first = f.read(1)
         if not first:

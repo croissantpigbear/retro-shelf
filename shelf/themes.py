@@ -71,6 +71,7 @@ def gdmcm_theme_dir(gdmcm):
 
 
 def installed(c, tid, target):
+    """Whether this theme is there, and is the version we have."""
     if not target:
         return False
     if c == "wii":
@@ -96,6 +97,8 @@ def installed(c, tid, target):
 
 
 def install(c, tid, target):
+    """Puts a theme where the console's loader looks for it. target is the SD
+    card, the OPL folder or GD MENU Card Manager's folder."""
     if c == "wii":
         if not target or not os.path.isdir(target):
             raise RuntimeError("Choose the SD card first.")

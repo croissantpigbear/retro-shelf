@@ -22,6 +22,7 @@ def _view(c):
 
 
 def state(c, sd_now=""):
+    """Everything the page needs to draw one console's tab. It asks again and again."""
     user, key, source = ra.credentials()
     target, sd = NEEDS.get(c, ("any", None))
     st = {"version": VERSION, "ra_user": user, "ra_key_set": bool(key), "ra_source": source,
@@ -221,6 +222,8 @@ def action(c, a, b):
 
 
 def ls(path):
+    """One folder's subfolders, and how many disc images it has, for our own
+    folder picker."""
     path = path or os.path.expanduser("~")
     path = os.path.abspath(path)
     parent = os.path.dirname(path)
@@ -324,6 +327,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def serve(port=18290):
+    """Starts the server on the first free port from port on."""
     for p in range(port, port + 20):
         try:
             httpd = ThreadingHTTPServer(("127.0.0.1", p), Handler)

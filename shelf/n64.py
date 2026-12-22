@@ -20,6 +20,7 @@ STATE = {"src": "", "sd": "", "folder": "N64", "games": [], "scanned": False, "r
 
 
 def probe(path):
+    """A game dict from a ROM's header, or None when it is not an N64 ROM."""
     try:
         with open(path, "rb") as f:
             head = f.read(0x40)
@@ -49,6 +50,7 @@ def dest_name(g):
 
 
 def _there(g, sd, folder):
+    """Where this ROM is on the card, under any name, or ""."""
     if not sd:
         return ""
     d = os.path.join(sd, folder)
@@ -66,6 +68,7 @@ def _there(g, sd, folder):
 
 
 def scan(src, sd, folder):
+    """Lists the ROMs in a folder and asks RetroAchievements about each."""
     STATE.update(src=src, sd=sd, folder=folder or "N64", games=[], scanned=False, report="")
     found = []
     for root, dirs, files in os.walk(src):
@@ -104,6 +107,8 @@ def find_menu():
 
 
 def install_menu(sd):
+    """Puts the n64ra menu on the card, from this computer or its release page.
+    The menu that was there is kept."""
     src = find_menu()
     dst = os.path.join(sd, "sc64menu.n64")
     tmp = dst + ".download"
@@ -132,6 +137,8 @@ def install_menu(sd):
 
 
 def install(sd, folder, sel, menu):
+    """Copies the selected ROMs to the card as .z64 and checks each copy's hash;
+    with menu, the n64ra menu too."""
     STATE.update(sd=sd, folder=folder or "N64", report="")
     d = os.path.join(sd, STATE["folder"])
     todo = [g for g in STATE["games"] if g["i"] in sel and not g["dup"]]
@@ -211,6 +218,7 @@ def _card_meta_dir(sd, code):
 
 
 def open_library(sd):
+    """The ROMs on the card and whether RetroAchievements has them."""
     LIB.update(sd=sd, games=[], loaded=False)
     found = []
     for root, dirs, files in os.walk(sd):
@@ -239,6 +247,7 @@ def open_library(sd):
 
 
 def fetch_meta(keys, replace):
+    """Info and box art into menu/metadata, where the menu looks for them."""
     sd = LIB["sd"]
     games = [g for g in LIB["games"] if not keys or g["key"] in keys]
     got = missing = 0
@@ -267,6 +276,7 @@ def fetch_meta(keys, replace):
 
 
 def library_view():
+    """What the page shows of the Library tab."""
     out = []
     for g in LIB["games"]:
         info = meta.read_n64_folder(_card_meta_dir(LIB["sd"], g["code"])) or {}
@@ -301,6 +311,7 @@ def ra_plan(keys):
 
 
 def ra_apply(keys):
+    """Renames ROMs to RetroAchievements' titles, as ra_plan() lists them."""
     done, msgs = 0, []
     plan = ra_plan(keys)
     for i, p in enumerate(plan):

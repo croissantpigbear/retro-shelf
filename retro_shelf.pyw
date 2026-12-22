@@ -64,6 +64,7 @@ def native(url):
 
 
 def browser(url, args):
+    """Opens the page in the browser, with a small window to quit by."""
     if "--no-browser" not in args:
         webbrowser.open(url)
     try:

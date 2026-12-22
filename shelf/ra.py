@@ -77,6 +77,8 @@ def _get(endpoint, query):
 
 
 def _cached(name, max_age, fetch):
+    """What fetch() returned, from memory or the cache folder while it is
+    younger than max_age seconds."""
     if name in _mem and time.time() - _mem[name][0] < max_age:
         return _mem[name][1]
     path = os.path.join(common.settings_dir(), "ra-cache", name + ".json")
@@ -209,6 +211,7 @@ def check(console, md5, titles=(), gid=None, rev=0, allow_pick=False):
 
 
 def note(r, console_name=""):
+    """The result of check() in words, for the page."""
     s = r["state"]
     if s == "supported":
         return f"RetroAchievements supports this dump{' (' + r['label'] + ')' if r['label'] else ''}"

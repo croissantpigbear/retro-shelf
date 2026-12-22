@@ -112,6 +112,8 @@ def _meta_with(meta, old):
 
 
 def install(sd):
+    """Puts USB Loader GX RA on the card or updates it. An ordinary USB Loader GX
+    is kept first; a newer RA one is left alone."""
     d = os.path.join(sd, DIR)
     st = status(sd)
     if st is None:
@@ -144,6 +146,7 @@ def install(sd):
 
 
 def restore(sd):
+    """Puts back the USB Loader GX that install() kept."""
     st = status(sd)
     if not st or not st["kept"]:
         raise RuntimeError("There is no earlier USB Loader GX kept on this card.")

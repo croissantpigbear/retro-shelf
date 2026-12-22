@@ -37,6 +37,7 @@ def ip_meta(gdi):
 
 
 def probe(path):
+    """A game dict from a .gdi or .cdi, or None. Only a GDI can be hashed."""
     low = path.lower()
     g = {"path": path, "file": os.path.basename(path)}
     if low.endswith(".gdi"):
@@ -101,6 +102,7 @@ def card_games(sd):
 
 
 def scan(src, sd):
+    """Lists the discs in a folder and asks RetroAchievements about each."""
     STATE.update(src=src, sd=sd, games=[], scanned=False)
     STATE["card"] = card_games(sd) if sd else []
     found = []
@@ -149,6 +151,8 @@ def _there(g):
 
 
 def install(sd, sel):
+    """Copies the selected discs into the next free numbered folders on the card.
+    A folder that did not finish is removed."""
     STATE["sd"] = sd
     STATE["card"] = card_games(sd)
     nums = [c["num"] for c in STATE["card"]]
@@ -233,6 +237,7 @@ LIB = {"sd": "", "games": [], "loaded": False, "note": ""}
 
 
 def open_library(sd):
+    """The games on the card, with info and whether RetroAchievements has them."""
     LIB.update(sd=sd, games=[], loaded=False, note="")
     games = []
     cards = [c for c in card_games(sd) if not c["menu"]]
@@ -268,6 +273,8 @@ def open_library(sd):
 
 
 def update_openmenu(gdmcm):
+    """New box art and info files for openMenu, into GD MENU Card Manager's
+    folder. The first ones found there are kept beside them."""
     md = themes.gdmcm_theme_dir(gdmcm)
     if not md:
         raise RuntimeError("Choose GD MENU Card Manager's folder first (the one with tools/openMenu inside).")
