@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from . import common, dc, n64, ps2, ra, themes, wii
 from .common import JOB
 
-VERSION = "1.2"
+VERSION = "1.3"
 WEB = os.path.join(os.path.dirname(common.HERE), "web")
 NEEDS = {"wii": ("ulgx", "fat32"), "ps2": ("opl", None), "n64": ("card", None), "dc": ("card", None)}
 QUIT = threading.Event()
@@ -34,10 +34,11 @@ def state(c):
         s = common.settings()
         if c == "wii":
             st["library"] = wii.library_view()
-            st["themes"] = []
             st["ips"] = common.my_ips()
             sd = wii.STATE["sd"] or wii.LIB["sd"] or s.get("wii_sd", "")
-            st["sd_target"] = wii.sd_target(sd) if sd and os.path.isdir(sd) else None
+            sd = sd if sd and os.path.isdir(sd) else ""
+            st["sd_target"] = wii.sd_target(sd) if sd else None
+            st["themes"] = _themes(c, sd)
         elif c == "ps2":
             st["themes"] = _themes(c, ps2.STATE["root"])
         elif c == "n64":
@@ -82,7 +83,7 @@ def action(c, a, b):
     sel = [int(x) for x in b.get("sel", []) if str(x).lstrip("-").isdigit()]
     keys = list(b.get("keys", []))
     if a == "theme":
-        target = {"ps2": ps2.STATE["root"], "n64": b.get("sd") or n64.LIB["sd"],
+        target = {"wii": b.get("sd", ""), "ps2": ps2.STATE["root"], "n64": b.get("sd") or n64.LIB["sd"],
                   "dc": common.settings().get("dc_gdmcm", "")}.get(c, "")
         if JOB.busy():
             raise RuntimeError("Wait for the running job to finish.")

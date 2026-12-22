@@ -146,7 +146,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
       <h2><b>1</b>Drives</h2>
       <div class="row" style="align-items:flex-start">
         <div class="col"><label class="k">USB drive with the games (USB Loader GX)</label><select id="wii-drive" data-kind="target" data-lib="wii"></select><div class="why" id="wii-drive-why"></div></div>
-        <div class="col"><label class="k">SD card (USB Loader GX, its art, and Wiibora)</label><select id="wii-sd" data-kind="sd" data-lib="wii"></select><div class="why" id="wii-sd-why"></div></div>
+        <div class="col"><label class="k">SD card (USB Loader GX, its art and themes)</label><select id="wii-sd" data-kind="sd" data-lib="wii"></select><div class="why" id="wii-sd-why"></div></div>
       </div>
       <div class="row" style="align-items:flex-start;margin-top:6px">
         <div style="flex:0 1 360px"><label class="k">Address the Wii sends to (the computer running Wiibora)</label>
@@ -174,7 +174,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
       </details>
     </section>
     <section id="wii-sdout" hidden><h2>SD card</h2><pre id="wii-sdreport"></pre></section>
-    <section><h2>Themes</h2><div class="note" style="margin-top:0">No custom USB Loader GX themes yet; they'll come with the Retro Shelf build of USB Loader GX.</div></section>
+    <section><h2>Themes <span class="n dimt">· go onto the SD card; pick one in USB Loader GX's Settings, Theme Menu</span></h2><div class="themes" id="wii-themes"></div></section>
   </div>
 
   <!-- ===================================================== PS2 -->
@@ -518,7 +518,7 @@ function renderThemes(c, el, canInstall, why) {
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button[data-theme]"); if (!b) return;
-  const data = { id: b.dataset.theme }; if (tab === "n64") data.sd = $("n64-sd").value;
+  const data = { id: b.dataset.theme }; if (tab === "n64" || tab === "wii") data.sd = $(tab + "-sd").value;
   post("/api/" + tab + "/theme", data).then((r) => { say(r.msg); refresh(); }).catch((x) => say(x.message));
 });
 
@@ -600,14 +600,15 @@ function renderWii(v, busy, go) {
   const ip = ipEl.value.trim(), okIp = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.test(ip) && ip.split(".").every((x) => +x <= 255);
   let ipwhy = !ip ? '<span class="dimt">This computer\'s address is used.</span>' : !okIp ? '<span class="bad">Not an address: four numbers, like 192.168.1.20.</span>'
     : ips.includes(ip) ? '<span class="good">One of this computer\'s addresses.</span>' : '<span class="warn">Not one of this computer\'s addresses (' + esc(ips.join(", ") || "none found") + '): fine if Wiibora runs on another computer.</span>';
-  const tg = st.sd_target;
-  if (tg && sd) ipwhy += '<br><span class="' + (tg[0] === (ip || ips[0]) ? "dimt" : "warn") + '">The SD card sends to ' + esc(tg[0]) + " now" + (tg[0] === (ip || ips[0]) ? "." : ": press “Set up the SD card” to change it.") + "</span>";
-  else if (sd) ipwhy += '<br><span class="dimt">Wiibora is not on this SD card yet.</span>';
+  const tg = st.sd_target, want = ip || ips[0];
+  if (sd && tg) ipwhy += '<br><span class="' + (tg === want ? "dimt" : "warn") + '">USB Loader GX on the SD card sends to ' + esc(tg) + " now" + (tg === want ? "." : ": press “Set the address on the SD card” to change it.") + "</span>";
+  else if (sd) ipwhy += '<br><span class="dimt">USB Loader GX has no address yet; it can also find the computer itself.</span>';
   $("wii-ipwhy").innerHTML = ipwhy;
   const n = v.games.filter((g) => sel.wii.has(g.i) && selectable(g)).length, drive = $("wii-drive").value;
   go.disabled = busy || (!(n && drive) && !sd) || (sd && ip && !okIp);
-  go.textContent = n && drive && sd ? `Put ${n} game${n === 1 ? "" : "s"} on the drive, then set up the SD card` : n && drive ? `Put ${n} game${n === 1 ? "" : "s"} on the drive` : sd ? "Set up the SD card for Wiibora" : "Set up";
+  go.textContent = n && drive && sd ? `Put ${n} game${n === 1 ? "" : "s"} on the drive, and the address on the SD card` : n && drive ? `Put ${n} game${n === 1 ? "" : "s"} on the drive` : sd ? "Set the address on the SD card" : "Set up";
   go.onclick = () => post("/api/wii/install", { drive, sd, sel: [...sel.wii], ip }).then(kick).catch((e) => say(e.message));
+  renderThemes("wii", $("wii-themes"), !!sd, "Choose the SD card first.");
   if (quiet()) say(!drive ? "Choose the USB drive with your games." : "Click a game for its details; tick games to get info and art for just those.");
 }
 $("wii-scan").onclick = () => { const src = $("wii-src").value.trim(); store.set("wii-src", src); auto.wii = false;

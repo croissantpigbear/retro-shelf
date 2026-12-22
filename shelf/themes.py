@@ -4,6 +4,10 @@
              each device it reads games from). Both need the OPL-RA UDPFS build.
   N64        the n64ra menu itself in two looks: sc64menu.n64 at the root
              of the SummerCart64's card.
+  Wii        USB Loader GX themes: apps/usbloader_gx/theme/<Name>.them and
+             its pictures in <Name>/ beside it. Made by themes/make_themes.py
+             in our USB Loader GX; the RetroAchievements counts' colours and
+             the search keys' need that build.
   Dreamcast  openMenu Folders themes: GD MENU Card Manager's
              tools/openMenu/menu_data/theme/FOLDERS_nn; its Save Changes
              puts them on the card.
@@ -16,6 +20,7 @@ import zipfile
 from . import common
 
 D = os.path.join(common.HERE, "data", "themes")
+WII_THEMES = os.path.join("apps", "usbloader_gx", "theme")
 
 CATALOGUE = {
     "ps2": [
@@ -36,7 +41,13 @@ CATALOGUE = {
         {"id": "FOLDERS_17", "name": "Gold Rush", "desc": "openMenu Folders theme, cream and gold. On the "
          "Dreamcast: Start, Settings, Style: Folders, Theme: GoldRush.", "preview": "dc/preview_GoldRush.jpg"},
     ],
-    "wii": [],
+    "wii": [
+        {"id": "TrophyNight", "name": "Trophy Night", "desc": "USB Loader GX in navy and gold.",
+         "preview": "wii/preview_TrophyNight.jpg"},
+        {"id": "Shelf", "name": "Shelf", "desc": "USB Loader GX in charcoal and mint.", "preview": "wii/preview_Shelf.jpg"},
+        {"id": "GoldRush", "name": "Gold Rush", "desc": "USB Loader GX in cream and gold.",
+         "preview": "wii/preview_GoldRush.jpg"},
+    ],
 }
 
 
@@ -62,6 +73,12 @@ def gdmcm_theme_dir(gdmcm):
 def installed(c, tid, target):
     if not target:
         return False
+    if c == "wii":
+        p = os.path.join(target, WII_THEMES, tid)
+        if not os.path.isfile(p + ".them") or not os.path.isdir(p):
+            return False
+        with zipfile.ZipFile(os.path.join(D, "wii", f"{tid}.zip")) as z:
+            return open(p + ".them", "rb").read() == z.read(f"{tid}.them")
     if c == "ps2":
         return os.path.isfile(os.path.join(target, "THM", f"thm_{tid}", "conf_theme.cfg"))
     if c == "n64":
@@ -79,6 +96,21 @@ def installed(c, tid, target):
 
 
 def install(c, tid, target):
+    if c == "wii":
+        if not target or not os.path.isdir(target):
+            raise RuntimeError("Choose the SD card first.")
+        if not os.path.isfile(os.path.join(target, "apps", "usbloader_gx", "boot.dol")):
+            raise RuntimeError("USB Loader GX is not on this card (apps/usbloader_gx/boot.dol).")
+        if not any(t["id"] == tid for t in CATALOGUE["wii"]):
+            raise RuntimeError("No such theme.")
+        dst = os.path.join(target, WII_THEMES)
+        os.makedirs(dst, exist_ok=True)
+        with zipfile.ZipFile(os.path.join(D, "wii", f"{tid}.zip")) as z:
+            # the .them last: a copy cut short then does not show as installed
+            for n in sorted(z.namelist(), key=lambda n: n.endswith(".them")):
+                if n == f"{tid}.them" or (n.startswith(f"{tid}/") and ".." not in n):
+                    z.extract(n, dst)
+        return "Installed on the SD card. In USB Loader GX: Settings, Theme Menu."
     if c == "ps2":
         if not target or not os.path.isdir(target):
             raise RuntimeError("Open your OPL folder first.")

@@ -10,7 +10,7 @@ at, never formatted or wiped.
 
 | Tab | Where the games go | What it does |
 |---|---|---|
-| Wii & GameCube | USB Loader GX's drive, and the SD card | ISO, WBFS, RVZ, WIA, NKit → `wbfs/Title [ID6]/ID6.wbfs` (split for FAT32); GameCube → `games/Title [ID6]/game.iso` for Nintendont; [Wiibora](https://github.com/croissantpigbear/wiibora) onto the SD card, Ocarina on |
+| Wii & GameCube | USB Loader GX's drive, and the SD card | ISO, WBFS, RVZ, WIA, NKit → `wbfs/Title [ID6]/ID6.wbfs` (split for FAT32); GameCube → `games/Title [ID6]/game.iso` for Nintendont; the address of the computer running [Wiibora](https://github.com/croissantpigbear/wiibora) into our USB Loader GX's settings |
 | PS2 | The OPL folder (USB drive, or what UDPFS Server serves) | Add ISO/ZSO/CSO and CD games as BIN/CUE (made into ISO) to DVD/CD; rename, edit or fetch game info, check against Redump, compress to ZSO (this is OPL Library from udpfs-server) |
 | N64 | The SummerCart64's SD card | ROMs as .z64 (v64/n64 turned around), and the n64ra menu |
 | Dreamcast | GDEMU's SD card | GDI and CDI into numbered folders with `name.txt`; then GD MENU Card Manager's Save Changes rebuilds openMenu |
@@ -19,7 +19,7 @@ Info, art and themes per console:
 
 | Tab | Info and art (where it goes) | Themes |
 |---|---|---|
-| Wii & GameCube | GameTDB: `wiitdb.xml` and 2D, 3D, full and disc art into `apps/usbloader_gx/` on the SD card | (none yet) |
+| Wii & GameCube | GameTDB: `wiitdb.xml` and 2D, 3D, full and disc art into `apps/usbloader_gx/` on the SD card | Trophy Night, Shelf, Gold Rush into `apps/usbloader_gx/theme/` |
 | PS2 | PS2 OPL CFG Database and libretro for `CFG/<ID>.cfg`; covers (xlenore/ps2-covers), screenshots and title screens (libretro-thumbnails) into `ART/<ID>_COV/SCR/SCR2.jpg` | Trophy Night, Shelf into `THM/` |
 | N64 | N64FlashcartMenu's metadata database into `menu/metadata/` | the n64ra menu in Trophy Night or Gold Rush |
 | Dreamcast | openMenu's databases (BOX.DAT, ICON.DAT, META.DAT) into GD MENU Card Manager | Trophy Night, Gold Rush (Folders themes) into GD MENU Card Manager |
@@ -62,8 +62,6 @@ brings `dolphin-tool`); NKit needs `nkit2iso`.
   and `shelf/data/themes/`: our themes with their previews.
 - `shelf/ps2lib/`: `game_info.py` and `zso_tool.py` from udpfs-server,
   `compressed_iso/` from rickgaiser/neutrino (AFL-3.0).
-- `shelf/data/wiibora_stub.bin`: Wiibora's stub (from wiibora's
-  `wii_data.c`), written to the SD card with this computer's address.
 - `web/index.html`: the page.
 - `tests/`: hash tests against rcheevos, a stand-in RA server, a small
   ISO 9660 writer for test discs.

@@ -16,7 +16,6 @@ dolphin-tool, NKit through nkit2iso.
 import os
 import re
 import shutil
-import socket
 import struct
 import tempfile
 
@@ -28,7 +27,6 @@ BLK = 1 << WBFS_SHIFT
 PER_DISC = 4482                                   # 143432 * 2 Wii sectors in 2 MB blocks
 SPLIT = int(os.environ.get("RETRO_SHELF_SPLIT", 4 * 1024 ** 3 - 32 * 1024))
 WII_SL, GC_SIZE = 4699979776, 1459978240
-PORT = 46464
 
 STATE = {"src": "", "drive": "", "sd": "", "games": [], "scanned": False, "sdreport": ""}
 
@@ -422,132 +420,59 @@ def install_one(g, drive):
 
 # ---------------------------------------------------------------- the SD card
 
-CODELIST = 0x80003000 - 0x800022A8          # USB Loader GX's code list room, Gecko debugger off
-GAMECONFIG_GAME = "pokeifequal(80003128, 935E0000, 80003128, 935D0000)\n"
-GAMECONFIG_DEFAULT = "default:\nhooktype = 1\nvidtv = 1\n002fix = 1\n"
-BUILTIN = ["RMGE01", "RMGP01", "RM3E01", "RM3P01", "SF8E01", "SF8P01"]
+# Our USB Loader GX has Wiibora inside: all it needs from us is the address
+# of the computer running Wiibora, in its own settings. (It can also find
+# that by itself, so nothing breaks when this was never set.)
+
+LOADER = os.path.join("apps", "usbloader_gx")
+PC_LINE = re.compile(r"(?m)^WiiboraPC[ \t]*=[ \t]*([^\r\n]*)")
 
 
-def stub_gct(ip, port=PORT):
-    code = bytearray(open(os.path.join(common.HERE, "data", "wiibora_stub.bin"), "rb").read())
-    at = code.find(b"WBCF")
-    if at < 0:
-        raise RuntimeError("the stub has no settings block")
-    code[at + 4:at + 8] = socket.inet_aton(ip)
-    code[at + 8:at + 12] = struct.pack(">I", port)
-    code += bytes(80)                                  # the stub's state
-    code += bytes((-len(code)) % 8)
-    gct = struct.pack(">II", 0x00D0C0DE, 0x00D0C0DE) + struct.pack(">II", 0xC0000000, len(code) // 8) + bytes(code)
-    gct += b"\xF0" + bytes(7)
-    if len(gct) > CODELIST:
-        raise RuntimeError(f"the stub is {len(gct)} bytes, more than the {CODELIST} the code list holds")
-    return gct
-
-
-def keep_original(path):
-    kept = path + ".before-wiibora"
-    if os.path.exists(path) and not os.path.exists(kept):
-        os.replace(path, kept)
-
-
-def ids_on(drive):
-    ids = []
-    for sub in ("wbfs", "games"):
-        try:
-            names = os.listdir(os.path.join(drive, sub))
-        except OSError:
-            continue
-        for n in names:
-            b = n.rfind("[")
-            if b >= 0 and len(n) >= b + 8 and n[b + 7] == "]":
-                ids.append(n[b + 1:b + 7])
-            elif len(n) >= 6 and (len(n) == 6 or n[6] == "."):
-                ids.append(n[:6])
-    return [i for i in ids if len(i) == 6 and all(c.isupper() or c.isdigit() for c in i)]
-
-
-def put_gameconfig(path, ids):
-    kept = path + ".before-wiibora"
-    if os.path.exists(path) and not os.path.exists(kept):
-        shutil.copyfile(path, kept)
-    old = open(path, encoding="latin-1").read() if os.path.exists(path) else GAMECONFIG_DEFAULT
-    out, skip = [], False
-    for line in old.splitlines():
-        t = line.strip()
-        if t.endswith(":"):
-            skip = t[:-1] in ids
-        if skip or not t:
-            continue
-        out.append(line.rstrip())
-    for i in ids:
-        out.append(f"{i}:")
-        out.append(GAMECONFIG_GAME.rstrip("\n"))
-    open(path, "w", encoding="latin-1").write("\n".join(out) + "\n")
+def has_wiibora(sd):
+    """The USB Loader GX on this card is the build with Wiibora in it."""
+    try:
+        return b"WiiboraPC" in open(os.path.join(sd, LOADER, "boot.dol"), "rb").read()
+    except OSError:
+        return False
 
 
 def sd_target(sd):
-    """(address, port) the Wiibora code on a card sends to, or None."""
+    """The address USB Loader GX's settings on a card send to; "" when it
+    looks for the computer itself, None without settings."""
     try:
-        names = [n for n in os.listdir(os.path.join(sd, "codes")) if n.lower().endswith(".gct")]
+        text = open(os.path.join(sd, LOADER, "GXGlobal.cfg"), encoding="latin-1", newline="").read()
     except OSError:
         return None
-    for n in names:
-        try:
-            b = open(os.path.join(sd, "codes", n), "rb").read()
-        except OSError:
-            continue
-        at = b.find(b"WBCF")
-        if at >= 0 and len(b) >= at + 12:
-            return socket.inet_ntoa(b[at + 4:at + 8]), struct.unpack(">I", b[at + 8:at + 12])[0]
-    return None
+    m = PC_LINE.search(text)
+    return m.group(1).strip() if m else ""
 
 
-def setup_sd(sd, drive, ip=""):
-    report = []
-    if not os.path.exists(os.path.join(sd, "apps", "usbloader_gx", "boot.dol")):
-        report.append("USB Loader GX is not on this card (apps/usbloader_gx/boot.dol). Put it there "
-                      "(from the Homebrew Channel's store or its GitHub releases).")
+def setup_sd(sd, ip=""):
+    if not os.path.exists(os.path.join(sd, LOADER, "boot.dol")):
+        return ("USB Loader GX is not on this card (apps/usbloader_gx/boot.dol). Put our build there, the one with "
+                "Wiibora in it, then do this again.")
     ip = ip or common.my_ip()
     if not ip:
-        report.append("Could not tell this computer's network address, so the SD card was not set up.")
+        return "Could not tell this computer's network address: type it in."
+    report = []
+    if not has_wiibora(sd):
+        report.append("The USB Loader GX on this card is not the build with Wiibora in it: achievements need that one.")
+    cfg = os.path.join(sd, LOADER, "GXGlobal.cfg")
+    text = open(cfg, encoding="latin-1", newline="").read() if os.path.exists(cfg) else ""
+    if "USB Loader GX R" not in text:
+        report.append("USB Loader GX has not saved its settings on this card yet. Start it once on the Wii: it looks "
+                      "for this computer by itself (Settings, RetroAchievements, Find my PC now).")
         return "\n".join(report)
-    gct = stub_gct(ip)
-    ids = []
-    for i in BUILTIN + ids_on(sd) + (ids_on(drive) if drive else []):
-        if i not in ids:
-            ids.append(i)
-    os.makedirs(os.path.join(sd, "codes"), exist_ok=True)
-    os.makedirs(os.path.join(sd, "txtcodes"), exist_ok=True)
-    for i in ids:
-        p = os.path.join(sd, "codes", f"{i}.gct")
-        keep_original(p)
-        open(p, "wb").write(gct)
-        p = os.path.join(sd, "txtcodes", f"{i}.txt")
-        keep_original(p)
-        lines = [i, i, "", "Wiibora"]
-        for k in range(8, len(gct) - 8, 8):
-            lines.append("%08X %08X" % struct.unpack(">II", gct[k:k + 8]))
-        open(p, "w").write("\n".join(lines) + "\n\n")
-    put_gameconfig(os.path.join(sd, "codes", "gameconfig.txt"), ids)
-    report.append(f"Wiibora is on the SD card for {len(ids)} games. The stub sends to {ip}:{PORT}.")
-    # USB Loader GX: Ocarina on, in its own settings
-    cfg = os.path.join(sd, "apps", "usbloader_gx", "GXGlobal.cfg")
-    if os.path.exists(cfg):
-        text = open(cfg, encoding="latin-1").read()
-        import re
-        m = re.search(r"(?m)^ocarina = (\d+)", text)
-        if m and m.group(1) != "1":
-            kept = cfg + ".before-wiibora"
-            if not os.path.exists(kept):
-                shutil.copyfile(cfg, kept)
-            open(cfg, "w", encoding="latin-1").write(text[:m.start(1)] + "1" + text[m.end(1):])
-            report.append("Turned Ocarina on in USB Loader GX's settings.")
-        elif m:
-            report.append("Ocarina is already on in USB Loader GX.")
+    if PC_LINE.search(text):
+        new = PC_LINE.sub(lambda m: f"WiiboraPC = {ip}", text, count=1)
     else:
-        report.append("USB Loader GX has not saved its settings on this card yet: in it, turn Ocarina on "
-                      "(Settings, Loader settings) once.")
-    report.append("Keep the Gecko debugger off in USB Loader GX.")
+        new = text + ("" if text.endswith("\n") else "\n") + f"WiiboraPC = {ip}\n"
+    if new != text:
+        tmp = cfg + ".new"
+        with open(tmp, "w", encoding="latin-1", newline="") as f:
+            f.write(new)
+        os.replace(tmp, cfg)
+    report.append(f"USB Loader GX sends achievements to {ip}. Its other settings are as they were.")
     return "\n".join(report)
 
 
@@ -577,7 +502,7 @@ def install(drive, sd, sel, ip=""):
     if sd and not JOB.cancel.is_set():
         JOB.say("Setting up the SD card")
         try:
-            STATE["sdreport"] = setup_sd(sd, drive, ip)
+            STATE["sdreport"] = setup_sd(sd, ip)
         except Exception as e:
             STATE["sdreport"] = f"Setting up the SD card did not work: {e}"
     parts = []
