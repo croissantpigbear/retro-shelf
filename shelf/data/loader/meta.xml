@@ -2,8 +2,8 @@
 <app version="1">
 	<name> USB Loader GX RA</name>
 	<coder>blackb0x; RetroAchievements: croissantpigbear</coder>
-	<version>4.0 r1283-ra10</version>
-	<release_date>20261222131746</release_date>
+	<version>4.0 r1283-ra14</version>
+	<release_date>20261222173741</release_date>
 	<!-- to enable arguments change disabled_arguments to arguments -->
 	<disabled_arguments>
 		<arg>--ios=249</arg>
