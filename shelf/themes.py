@@ -5,7 +5,7 @@
   N64        the n64ra menu itself in two looks: sc64menu.n64 at the root
              of the SummerCart64's card.
   Wii        USB Loader GX themes: apps/usbloader_gx/theme/<Name>.them and
-             its pictures in <Name>/ beside it. Made by themes/make_themes.py
+             its pictures in <Name>/ beside it. Made by theme-maker/make_themes.py
              in our USB Loader GX; the RetroAchievements counts' colours and
              the search keys' need that build.
   Dreamcast  openMenu Folders themes: GD MENU Card Manager's
