@@ -170,8 +170,13 @@ def check(console, md5, titles=(), gid=None, rev=0, allow_pick=False):
         if game:
             res.update(state="supported", game=game["id"], title=game["title"], ra_hash=md5)
     if game is None:
-        want = [squash(t) for t in titles if t]
-        game = next((g for g in games if "[Subset" not in g["title"] and squash(g["title"]) in want), None)
+        want = [w for w in (squash(t) for t in titles if t) if w]
+        # RA joins a game's regional titles with " | ": any of them will do
+        for w in want:                      # the first title given is the surest
+            game = next((g for g in games if "[Subset" not in g["title"] and not g["title"].startswith("~")
+                         and w in [squash(t) for t in [g["title"]] + g["title"].split(" | ")]), None)
+            if game:
+                break
         if game is None:
             res["state"] = "none"
             return res

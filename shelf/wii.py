@@ -14,6 +14,7 @@ dolphin-tool, NKit through nkit2iso.
 """
 
 import os
+import re
 import shutil
 import socket
 import struct
@@ -113,12 +114,29 @@ def find_on_drive(g, drive):
     return ""
 
 
+def known_titles(g):
+    """Every name we have for a game: GameTDB's, the disc's own, and its
+    folder's. The disc's alone isn't enough: some hold a working title or
+    capitals run together that no list of games has."""
+    out = []
+    try:
+        from . import meta
+        out.append(meta.wiitdb().get(g["id"], {}).get("title", ""))
+    except Exception:
+        pass
+    out.append(g.get("title", ""))
+    m = re.match(r"(.+?)\s*\[" + re.escape(g["id"]) + r"\]$", os.path.basename(os.path.dirname(g.get("path", ""))))
+    if m:
+        out.append(m.group(1))
+    return [t for t in out if t]
+
+
 def check_ra(g):
     if g["kind"] != "Wii":
         g["ra"] = {"state": "gc"}
         g["ra_note"] = "GameCube: plays through Nintendont; Wiibora does Wii games only"
         return
-    r = ra.check("wii", g.get("hash", ""), titles=[g["title"]], gid=g["id"], rev=g["rev"], allow_pick=True)
+    r = ra.check("wii", g.get("hash", ""), titles=known_titles(g), gid=g["id"], rev=g["rev"], allow_pick=True)
     g["ra"] = r
     g["ra_title"] = r["title"] if r["game"] else ""
     g["ra_note"] = ra.note(r)
