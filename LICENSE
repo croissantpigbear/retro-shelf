@@ -26,6 +26,8 @@ Third-party parts keep their own licences:
 - shelf/data/loader/: USB Loader GX RA, an unofficial build of USB Loader GX
   (GPL 3), https://github.com/wiidev/usbloadergx; the source of this build is in
   https://github.com/croissantpigbear/usbloadergx-ra.
+- vendor/tools/: nodtool (MIT or Apache 2.0) and nkit2iso (MIT); see the
+  LICENSE files there.
 - vendor/wheels/: lz4 for Python (BSD 3-Clause), from PyPI.
 - The bundled Python in the downloads: python-build-standalone (PSF and the
   licences it lists).

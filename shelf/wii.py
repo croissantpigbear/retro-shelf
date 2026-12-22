@@ -9,8 +9,8 @@ the update one whole, and the stretch near the start of the disc that
 RetroAchievements' hash reads (rcheevos takes each partition's data offset
 from the start of the disc). So the written image hashes as the disc does;
 that is checked after writing. The WBFS layout is libwbfs's after a trim
-(USB Loader GX's own reader opens it). RVZ/WIA go through Dolphin's
-dolphin-tool, NKit through nkit2iso.
+(USB Loader GX's own reader opens it). RVZ/WIA go through nodtool (or
+Dolphin's dolphin-tool), NKit through nkit2iso: vendor/tools.
 """
 
 import os
@@ -314,14 +314,20 @@ def copy_file(g, src, dst):
 
 
 def to_iso(g, dst):
-    """RVZ/WIA (dolphin-tool) or NKit (nkit2iso) to a full ISO."""
+    """RVZ/WIA (nodtool or dolphin-tool) or NKit (nkit2iso) to a full ISO."""
     nkit = g["fmt"] == "NKit"
     tool = common.find_tool("nkit" if nkit else "dolphin")
     if not tool:
-        raise RuntimeError("this is an NKit image; install nkit2iso (brew install DonMikone/tap/nkit2iso) "
-                           "to restore the full disc, then try again" if nkit else
+        raise RuntimeError("this is an NKit image; restoring the full disc needs nkit2iso, which the Mac and "
+                           "Windows downloads bring" if nkit else
                            f"this is {g['fmt']}; install Dolphin (it brings dolphin-tool) to unpack it")
-    args = [tool, "-i", g["path"], "-o", dst] if nkit else [tool, "convert", "-i", g["path"], "-o", dst, "-f", "iso"]
+    name = os.path.basename(tool).split(".")[0].lower()
+    if nkit:
+        args = [tool, "-i", g["path"], "-o", dst]
+    elif name.startswith("nodtool"):
+        args = [tool, "convert", g["path"], dst]
+    else:
+        args = [tool, "convert", "-i", g["path"], "-o", dst, "-f", "iso"]
     try:
         os.remove(dst)
     except OSError:
@@ -334,7 +340,7 @@ def to_iso(g, dst):
             os.remove(dst)
         except OSError:
             pass
-        raise RuntimeError(f"{'nkit2iso' if nkit else 'dolphin-tool'} could not unpack it: {words or 'no message'}")
+        raise RuntimeError(f"{name} could not unpack it: {words or 'no message'}")
 
 
 def remember_hash(gid, md5):

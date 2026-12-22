@@ -219,13 +219,36 @@ def drives_info(needs):
 
 # ---------------------------------------------------------------- tools
 
+_RUNS = {}
+
+
+def _runs(path):
+    """It starts here: nodtool needs macOS 12, and an old one has Dolphin's."""
+    if path not in _RUNS:
+        try:
+            kw = {"creationflags": 0x08000000} if IS_WIN else {}
+            flag = "-version" if "nkit2iso" in os.path.basename(path) else "--help"
+            _RUNS[path] = subprocess.run([path, flag], capture_output=True, timeout=20, **kw).returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            _RUNS[path] = False
+    return _RUNS[path]
+
+
 def find_tool(kind):
-    """Path of dolphin-tool or nkit2iso, or ''."""
+    """Path of what unpacks RVZ and WIA ('dolphin': nodtool, or Dolphin's
+    dolphin-tool) or NKit ('nkit'), or ''. The downloads bring nodtool and
+    nkit2iso along (vendor/tools); an installed one is the fallback."""
     env = os.environ.get("RETRO_SHELF_DOLPHIN_TOOL" if kind == "dolphin" else "RETRO_SHELF_NKIT2ISO")
     if env and os.path.exists(env):
         return env
+    own = ("nodtool" if kind == "dolphin" else "nkit2iso") + (".exe" if IS_WIN else "")
+    if IS_WIN or IS_MAC:
+        for p in (os.path.join(HERE, "bin", own),
+                  os.path.join(os.path.dirname(HERE), "vendor", "tools", "win" if IS_WIN else "mac", own)):
+            if os.path.isfile(p) and _runs(p):
+                return p
     if kind == "dolphin":
-        names = ["dolphin-tool", "DolphinTool"]
+        names = ["nodtool", "dolphin-tool", "DolphinTool"]
         places = ["/Applications/Dolphin.app/Contents/MacOS/dolphin-tool",
                   os.path.expanduser("~/Applications/Dolphin.app/Contents/MacOS/dolphin-tool"),
                   "/opt/homebrew/bin/dolphin-tool", "/usr/local/bin/dolphin-tool",

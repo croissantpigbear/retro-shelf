@@ -41,8 +41,9 @@ after writing and handed to xeRAbora.
 ## Downloads
 
 Mac (Intel and Apple silicon) and Windows, with Python inside: see
-Releases. RVZ/WIA need [Dolphin](https://dolphin-emu.org) installed (it
-brings `dolphin-tool`); NKit needs `nkit2iso`.
+Releases. They unpack RVZ, WIA and NKit themselves, with `nodtool` and
+`nkit2iso` (`vendor/tools/`). Before macOS 12, RVZ and WIA need
+[Dolphin](https://dolphin-emu.org) installed instead.
 
 ## From source
 

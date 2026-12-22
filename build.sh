@@ -47,6 +47,10 @@ copyapp() { # destination
   find "$1" -name __pycache__ -type d -prune -exec rm -rf {} +
 }
 
+tools() { # mac or win, destination: what unpacks RVZ, WIA and NKit
+  mkdir -p "$2"; cp vendor/tools/$1/* vendor/tools/LICENSE-* "$2/"
+}
+
 # ---- Windows
 if command -v x86_64-w64-mingw32-gcc >/dev/null; then
   (cd windows && x86_64-w64-mingw32-windres res.rc -O coff -o ../build/res.o)
@@ -58,6 +62,7 @@ prune "$W/python" "$W/python/Lib"
 wheel win_amd64 "$W/python/Lib/site-packages"
 copyapp "$W/app"
 cp "windows/Retro Shelf.exe" windows/README.txt "$W/"
+tools win "$W/app/shelf/bin"
 (cd build/win && zip -qr ../../dist/Retro-Shelf-windows.zip "Retro Shelf" -x '*.DS_Store')
 
 # ---- Mac
@@ -86,6 +91,7 @@ for arch in x86_64 aarch64; do
   wheel $tag "$APP/Contents/Resources/python-$arch/lib/python3.12/site-packages"
 done
 copyapp "$APP/Contents/Resources/app"
+tools mac "$APP/Contents/Resources/app/shelf/bin"
 chmod +x "$APP/Contents/MacOS/Retro Shelf"
 cp "macos/READ ME.txt" build/mac/
 if command -v codesign >/dev/null; then

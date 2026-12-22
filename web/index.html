@@ -555,8 +555,8 @@ function render() {
 
 function tools() {
   const t = [];
-  t.push(st.dolphin ? '<span class="good">✓ dolphin-tool found</span> <span class="dimt">(unpacks RVZ and WIA)</span>' : '<span class="dimt">RVZ and WIA need Dolphin installed (it brings dolphin-tool).</span>');
-  t.push(st.nkit ? '<span class="good">✓ nkit2iso found</span>' : '<span class="dimt">NKit images need nkit2iso (<code>brew install DonMikone/tap/nkit2iso</code>).</span>');
+  t.push(st.dolphin ? '<span class="good">✓ Unpacks RVZ and WIA</span> <span class="dimt">(' + esc(st.dolphin.split(/[\\/]/).pop().replace(/\.exe$/i, "")) + ")</span>" : '<span class="dimt">RVZ and WIA need Dolphin installed here (it brings dolphin-tool).</span>');
+  t.push(st.nkit ? '<span class="good">✓ Unpacks NKit</span> <span class="dimt">(nkit2iso)</span>' : '<span class="dimt">NKit images need nkit2iso, which the Mac and Windows downloads bring.</span>');
   return t.join("<br>");
 }
 function libHeader(c, lib, noun) {
