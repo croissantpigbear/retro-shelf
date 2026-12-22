@@ -40,6 +40,15 @@ of the disc, which lands in the update partition), so the file hashes
 as the disc does: no hash fix-ups needed for xeRAbora. The hash is checked
 after writing and handed to xeRAbora.
 
+![The Wii tab: the drive and SD card, and the games on them with covers and a RetroAchievements mark](docs/wii.png)
+
+| | |
+|---|---|
+| ![A game's details beside the list](docs/details.png)<br>A game's details | ![Four games being added, one of them half written](docs/add.png)<br>Adding games: unpacked, checked and written |
+| ![The PS2 tab with a library of games](docs/ps2.png)<br>The PS2 library | ![Three themes for USB Loader GX](docs/themes.png)<br>Our themes for USB Loader GX |
+
+The games in the pictures are made up.
+
 It has no games and gets none: you bring your own. Not affiliated with
 RetroAchievements, Nintendo, Sony, Sega or the makers of the loaders.
 
@@ -76,6 +85,7 @@ the first time. They unpack RVZ, WIA and NKit themselves, with `nodtool` and
 - `web/index.html`: the page.
 - `tests/`: hash tests against rcheevos, a stand-in RA server, a small
   ISO 9660 writer for test discs.
+- `tools/screenshots.py`: takes the pictures above (`docs/`).
 
 ## Licence
 
