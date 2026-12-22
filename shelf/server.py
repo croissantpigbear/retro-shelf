@@ -8,10 +8,10 @@ import threading
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import common, dc, n64, ps2, ra, themes, wii
+from . import common, dc, loader, n64, ps2, ra, themes, wii
 from .common import JOB
 
-VERSION = "1.5"
+VERSION = "1.6"
 WEB = os.path.join(os.path.dirname(common.HERE), "web")
 NEEDS = {"wii": ("ulgx", "fat32"), "ps2": ("opl", None), "n64": ("card", None), "dc": ("card", None)}
 QUIT = threading.Event()
@@ -21,7 +21,7 @@ def _view(c):
     return {"wii": wii.view, "ps2": ps2.view, "n64": n64.view, "dc": dc.view}[c]()
 
 
-def state(c):
+def state(c, sd_now=""):
     user, key, source = ra.credentials()
     target, sd = NEEDS.get(c, ("any", None))
     st = {"version": VERSION, "ra_user": user, "ra_key_set": bool(key), "ra_source": source,
@@ -35,9 +35,10 @@ def state(c):
         if c == "wii":
             st["library"] = wii.library_view()
             st["ips"] = common.my_ips()
-            sd = wii.STATE["sd"] or wii.LIB["sd"] or s.get("wii_sd", "")
+            sd = sd_now or wii.STATE["sd"] or wii.LIB["sd"] or s.get("wii_sd", "")
             sd = sd if sd and os.path.isdir(sd) else ""
             st["sd_target"] = wii.sd_target(sd) if sd else None
+            st["loader"] = loader.status(sd) if sd else None
             st["themes"] = _themes(c, sd)
         elif c == "ps2":
             st["themes"] = _themes(c, ps2.STATE["root"])
@@ -98,6 +99,13 @@ def action(c, a, b):
                "n64": lambda: n64.open_library(n64.LIB["sd"]), "dc": lambda: dc.open_library(dc.LIB["sd"])}[c]
         return JOB.start(c, "Renaming", _then_library(mod.ra_apply, lib), keys)
     if c == "wii":
+        if a in ("loader", "loader_back"):
+            sd = check_folder(b.get("sd", ""), "fat32", "SD card")
+            wii.STATE["sd"] = sd
+            common.update_settings(wii_sd=sd)
+            if a == "loader_back":
+                return JOB.start(c, "Putting back the earlier USB Loader GX", loader.restore, sd)
+            return JOB.start(c, "Installing USB Loader GX RA", loader.install, sd)
         if a == "library":
             drive, sd = b.get("drive", ""), b.get("sd", "")
             if not os.path.isdir(drive):
@@ -267,7 +275,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, open(p, "rb").read(), "image/png" if ext == "png" else "image/jpeg")
             return self._send(404, {"error": "not found"})
         if u.path == "/api/state":
-            return self._send(200, state(q.get("c", ["wii"])[0]))
+            return self._send(200, state(q.get("c", ["wii"])[0], q.get("sd", [""])[0]))
         if u.path == "/api/ls":
             return self._send(200, ls(q.get("path", [""])[0]))
         self._send(404, {"error": "not found"})

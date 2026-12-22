@@ -23,6 +23,9 @@ SOFTWARE.
 Third-party parts keep their own licences:
 - shelf/ps2lib/compressed_iso/: from rickgaiser/neutrino (pc/), Academic Free
   License 3.0 (shelf/ps2lib/compressed_iso/LICENSE-AFL.txt).
+- shelf/data/loader/: USB Loader GX RA, an unofficial build of USB Loader GX
+  (GPL 3), https://github.com/wiidev/usbloadergx; the source of this build is in
+  https://github.com/croissantpigbear/usbloadergx-ra.
 - vendor/wheels/: lz4 for Python (BSD 3-Clause), from PyPI.
 - The bundled Python in the downloads: python-build-standalone (PSF and the
   licences it lists).

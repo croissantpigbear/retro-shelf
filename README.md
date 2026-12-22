@@ -10,7 +10,7 @@ at, never formatted or wiped.
 
 | Tab | Where the games go | What it does |
 |---|---|---|
-| Wii & GameCube | USB Loader GX's drive, and the SD card | ISO, WBFS, RVZ, WIA, NKit → `wbfs/Title [ID6]/ID6.wbfs` (split for FAT32); GameCube → `games/Title [ID6]/game.iso` for Nintendont; the address of the computer running xeRAbora (with Wii support: [wiira](https://github.com/croissantpigbear/wiira)) into USB Loader GX RA's settings |
+| Wii & GameCube | USB Loader GX's drive, and the SD card | ISO, WBFS, RVZ, WIA, NKit → `wbfs/Title [ID6]/ID6.wbfs` (split for FAT32); GameCube → `games/Title [ID6]/game.iso` for Nintendont; the address of the computer running xeRAbora (with Wii support: [wiira](https://github.com/croissantpigbear/wiira)) into USB Loader GX RA's settings; installs or updates USB Loader GX RA itself, keeping settings, covers and themes |
 | PS2 | The OPL folder (USB drive, or what UDPFS Server serves) | Add ISO/ZSO/CSO and CD games as BIN/CUE (made into ISO) to DVD/CD; rename, edit or fetch game info, check against Redump, compress to ZSO (this is OPL Library from udpfs-server) |
 | N64 | The SummerCart64's SD card | ROMs as .z64 (v64/n64 turned around), and the n64ra menu |
 | Dreamcast | GDEMU's SD card | GDI and CDI into numbered folders with `name.txt`; then GD MENU Card Manager's Save Changes rebuilds openMenu |
@@ -57,6 +57,9 @@ brings `dolphin-tool`); NKit needs `nkit2iso`.
 - `shelf/server.py`: the page's requests; `shelf/common.py`: drives, file
   systems, settings, the job runner.
 - `shelf/wii.py`, `ps2.py`, `n64.py`, `dc.py`: one per tab.
+- `shelf/loader.py` and `shelf/data/loader/`: USB Loader GX RA, and putting it
+  on the SD card. To bring a new version, copy its `boot.dol`, `icon.png` and
+  `meta.xml` there.
 - `shelf/rahash.py`: RetroAchievements hashes; `shelf/ra.py`: RA's Web API.
 - `shelf/meta.py`: game info and art sources, cached; `shelf/themes.py`
   and `shelf/data/themes/`: our themes with their previews.

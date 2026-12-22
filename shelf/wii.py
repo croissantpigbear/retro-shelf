@@ -456,14 +456,15 @@ def sd_target(sd):
 
 def setup_sd(sd, ip=""):
     if not os.path.exists(os.path.join(sd, LOADER, "boot.dol")):
-        return ("USB Loader GX is not on this card (apps/usbloader_gx/boot.dol). Put "
-                "USB Loader GX RA there, then do this again.")
+        return ("USB Loader GX is not on this card (apps/usbloader_gx/boot.dol). "
+                "Install USB Loader GX RA with the button under Drives, then do this again.")
     ip = ip or common.my_ip()
     if not ip:
         return "Could not tell this computer's network address: type it in."
     report = []
     if not has_ra(sd):
-        report.append("The USB Loader GX on this card is not USB Loader GX RA: achievements need that one.")
+        report.append("The USB Loader GX on this card is not USB Loader GX RA: achievements need that one. "
+                      "The button under Drives installs it.")
     cfg = os.path.join(sd, LOADER, "GXGlobal.cfg")
     text = open(cfg, encoding="latin-1", newline="").read() if os.path.exists(cfg) else ""
     if "USB Loader GX R" not in text:

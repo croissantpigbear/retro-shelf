@@ -146,7 +146,8 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
       <h2><b>1</b>Drives</h2>
       <div class="row" style="align-items:flex-start">
         <div class="col"><label class="k">USB drive with the games (USB Loader GX)</label><select id="wii-drive" data-kind="target" data-lib="wii"></select><div class="why" id="wii-drive-why"></div></div>
-        <div class="col"><label class="k">SD card (USB Loader GX, its art and themes)</label><select id="wii-sd" data-kind="sd" data-lib="wii"></select><div class="why" id="wii-sd-why"></div></div>
+        <div class="col"><label class="k">SD card (USB Loader GX, its art and themes)</label><select id="wii-sd" data-kind="sd" data-lib="wii"></select><div class="why" id="wii-sd-why"></div>
+          <div id="wii-loader" hidden style="margin-top:8px"><div class="why" id="wii-loader-why" style="margin-top:0"></div><div class="row" style="margin-top:8px"><button class="small go" id="wii-loader-go"></button><button class="small" id="wii-loader-back">Put the earlier one back…</button></div></div></div>
       </div>
       <div class="row" style="align-items:flex-start;margin-top:6px">
         <div style="flex:0 1 360px"><label class="k">Address the Wii sends to (the computer running xeRAbora)</label>
@@ -604,12 +605,38 @@ function renderWii(v, busy, go) {
   if (sd && tg) ipwhy += '<br><span class="' + (tg === want ? "dimt" : "warn") + '">USB Loader GX on the SD card sends to ' + esc(tg) + " now" + (tg === want ? "." : ": press “Set the address on the SD card” to change it.") + "</span>";
   else if (sd) ipwhy += '<br><span class="dimt">USB Loader GX has no address yet; it can also find the computer itself.</span>';
   $("wii-ipwhy").innerHTML = ipwhy;
+  renderLoader(sd, busy);
   const n = v.games.filter((g) => sel.wii.has(g.i) && selectable(g)).length, drive = $("wii-drive").value;
   go.disabled = busy || (!(n && drive) && !sd) || (sd && ip && !okIp);
   go.textContent = n && drive && sd ? `Put ${n} game${n === 1 ? "" : "s"} on the drive, and the address on the SD card` : n && drive ? `Put ${n} game${n === 1 ? "" : "s"} on the drive` : sd ? "Set the address on the SD card" : "Set up";
   go.onclick = () => post("/api/wii/install", { drive, sd, sel: [...sel.wii], ip }).then(kick).catch((e) => say(e.message));
   renderThemes("wii", $("wii-themes"), !!sd, "Choose the SD card first.");
   if (quiet()) say(!drive ? "Choose the USB drive with your games." : "Click a game for its details; tick games to get info and art for just those.");
+}
+// USB Loader GX on the SD card: ours, another, or none
+function renderLoader(sd, busy) {
+  const l = sd && st.loader, go = $("wii-loader-go"), back = $("wii-loader-back");
+  $("wii-loader").hidden = !l;
+  if (!l) return;
+  const v = l.version ? " (" + esc(l.version) + ")" : "";
+  $("wii-loader-why").innerHTML = {
+    none: '<span class="warn">USB Loader GX is not on this card.</span>',
+    stock: '<span class="warn">USB Loader GX' + v + " is on this card, without RetroAchievements.</span>",
+    older: '<span class="warn">USB Loader GX RA' + v + " is on this card; " + esc(l.new) + " is ready to install.</span>",
+    newer: '<span class="good">USB Loader GX RA' + v + " is on this card, newer than the one here.</span>",
+    current: '<span class="good">USB Loader GX RA' + v + " is on this card, up to date.</span>" }[l.state];
+  go.hidden = l.state === "newer" || l.state === "current";
+  go.textContent = l.state === "older" ? "Update USB Loader GX RA…" : "Install USB Loader GX RA…";
+  back.hidden = !l.kept;
+  go.disabled = back.disabled = busy;
+  const send = (what) => () => post("/api/wii/" + what, { sd }).then(kick);
+  go.onclick = () => form(l.state === "older" ? "Update USB Loader GX RA" : "Install USB Loader GX RA",
+    "Version " + l.new + ", onto " + sd,
+    l.state === "none" ? "<p>It goes into apps/usbloader_gx. The Wii needs the Homebrew Channel, and the d2x cIOS that every USB Loader GX needs; Retro Shelf does not install those.</p>"
+      : "<p>Only the program, its icon and its description are replaced. Your settings, covers and themes stay." + (l.state === "stock" ? " The one there now is kept on the card, and can be put back from here." : "") + "</p>",
+    l.state === "older" ? "Update" : "Install", send("loader"));
+  back.onclick = () => form("Put the earlier USB Loader GX back", "Version " + l.kept + ", onto " + sd,
+    "<p>It has no RetroAchievements. Your settings, covers and themes stay.</p>", "Put it back", send("loader_back"));
 }
 $("wii-scan").onclick = () => { const src = $("wii-src").value.trim(); store.set("wii-src", src); auto.wii = false;
   post("/api/wii/scan", { src, drive: $("wii-drive").value, sd: $("wii-sd").value }).then(kick).catch((e) => say(e.message)); };
@@ -846,7 +873,7 @@ function form(title, sub, body, ok, fn) {
 async function refresh() {
   clearTimeout(timer);
   try {
-    const r = await fetch("/api/state?c=" + tab, { cache: "no-store" });
+    const r = await fetch("/api/state?c=" + tab + (tab === "wii" ? "&sd=" + encodeURIComponent($("wii-sd").value) : ""), { cache: "no-store" });
     st = await r.json();
     render();
   } catch (e) { say("Lost Retro Shelf: is it still running?"); }

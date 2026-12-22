@@ -100,7 +100,7 @@ def install(c, tid, target):
         if not target or not os.path.isdir(target):
             raise RuntimeError("Choose the SD card first.")
         if not os.path.isfile(os.path.join(target, "apps", "usbloader_gx", "boot.dol")):
-            raise RuntimeError("USB Loader GX is not on this card (apps/usbloader_gx/boot.dol).")
+            raise RuntimeError("USB Loader GX is not on this card. Install it with the button under Drives.")
         if not any(t["id"] == tid for t in CATALOGUE["wii"]):
             raise RuntimeError("No such theme.")
         dst = os.path.join(target, WII_THEMES)
