@@ -10,7 +10,7 @@ at, never formatted or wiped.
 
 | Tab | Where the games go | What it does |
 |---|---|---|
-| Wii & GameCube | USB Loader GX's drive, and the SD card | ISO, WBFS, RVZ, WIA, NKit → `wbfs/Title [ID6]/ID6.wbfs` (split for FAT32); GameCube → `games/Title [ID6]/game.iso` for Nintendont; the address of the computer running [Wiibora](https://github.com/croissantpigbear/wiibora) into our USB Loader GX's settings |
+| Wii & GameCube | USB Loader GX's drive, and the SD card | ISO, WBFS, RVZ, WIA, NKit → `wbfs/Title [ID6]/ID6.wbfs` (split for FAT32); GameCube → `games/Title [ID6]/game.iso` for Nintendont; the address of the computer running xeRAbora (with Wii support: [wiira](https://github.com/croissantpigbear/wiira)) into USB Loader GX RA's settings |
 | PS2 | The OPL folder (USB drive, or what UDPFS Server serves) | Add ISO/ZSO/CSO and CD games as BIN/CUE (made into ISO) to DVD/CD; rename, edit or fetch game info, check against Redump, compress to ZSO (this is OPL Library from udpfs-server) |
 | N64 | The SummerCart64's SD card | ROMs as .z64 (v64/n64 turned around), and the n64ra menu |
 | Dreamcast | GDEMU's SD card | GDI and CDI into numbered folders with `name.txt`; then GD MENU Card Manager's Save Changes rebuilds openMenu |
@@ -30,13 +30,13 @@ versions it supports), or **No set**. Retro Shelf computes the hash the
 way rcheevos does for each console (`shelf/rahash.py`;
 `tests/test_hashes.py` compares it with rcheevos itself) and looks it up
 in RA's game list. It needs your RA username and Web API key (Settings);
-a key saved by xeRAbora or Wiibora is used by itself.
+a key saved by xeRAbora is used by itself.
 
 A Wii WBFS written here keeps the part of the disc RetroAchievements'
 hash reads (rcheevos takes each partition's data offset from the start
 of the disc, which lands in the update partition), so the file hashes
-as the disc does: no hash fix-ups needed for Wiibora. The hash is checked
-after writing and handed to Wiibora.
+as the disc does: no hash fix-ups needed for xeRAbora. The hash is checked
+after writing and handed to xeRAbora.
 
 ## Downloads
 

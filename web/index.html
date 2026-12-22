@@ -149,7 +149,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
         <div class="col"><label class="k">SD card (USB Loader GX, its art and themes)</label><select id="wii-sd" data-kind="sd" data-lib="wii"></select><div class="why" id="wii-sd-why"></div></div>
       </div>
       <div class="row" style="align-items:flex-start;margin-top:6px">
-        <div style="flex:0 1 360px"><label class="k">Address the Wii sends to (the computer running Wiibora)</label>
+        <div style="flex:0 1 360px"><label class="k">Address the Wii sends to (the computer running xeRAbora)</label>
           <input type="text" id="wii-ip" list="wii-ips" spellcheck="false" placeholder="192.168.1.20"><datalist id="wii-ips"></datalist></div>
         <div class="col"><div class="why" id="wii-ipwhy" style="margin-top:24px"></div></div>
       </div>
@@ -599,7 +599,7 @@ function renderWii(v, busy, go) {
   if (!ipEl.dataset.init && (s.wii_ip || ips.length)) { ipEl.value = s.wii_ip || ips[0]; ipEl.dataset.init = "1"; }
   const ip = ipEl.value.trim(), okIp = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.test(ip) && ip.split(".").every((x) => +x <= 255);
   let ipwhy = !ip ? '<span class="dimt">This computer\'s address is used.</span>' : !okIp ? '<span class="bad">Not an address: four numbers, like 192.168.1.20.</span>'
-    : ips.includes(ip) ? '<span class="good">One of this computer\'s addresses.</span>' : '<span class="warn">Not one of this computer\'s addresses (' + esc(ips.join(", ") || "none found") + '): fine if Wiibora runs on another computer.</span>';
+    : ips.includes(ip) ? '<span class="good">One of this computer\'s addresses.</span>' : '<span class="warn">Not one of this computer\'s addresses (' + esc(ips.join(", ") || "none found") + '): fine if xeRAbora runs on another computer.</span>';
   const tg = st.sd_target, want = ip || ips[0];
   if (sd && tg) ipwhy += '<br><span class="' + (tg === want ? "dimt" : "warn") + '">USB Loader GX on the SD card sends to ' + esc(tg) + " now" + (tg === want ? "." : ": press “Set the address on the SD card” to change it.") + "</span>";
   else if (sd) ipwhy += '<br><span class="dimt">USB Loader GX has no address yet; it can also find the computer itself.</span>';
@@ -806,7 +806,7 @@ $("dc-om").onclick = () => form("Update openMenu's art & info", "Downloads openM
 function renderSettings(go) {
   go.classList.add("hide");
   if (!$("set-user").dataset.init) { $("set-user").value = st.ra_user || ""; $("set-user").dataset.init = "1"; }
-  $("set-key").placeholder = st.ra_key_set ? (st.ra_source === "xeRAbora" ? "using the key saved by xeRAbora / Wiibora" : "saved (type to replace)") : "paste your Web API key";
+  $("set-key").placeholder = st.ra_key_set ? (st.ra_source === "xeRAbora" ? "using the key saved by xeRAbora" : "saved (type to replace)") : "paste your Web API key";
   $("set-tools").innerHTML = tools();
   $("set-ver").textContent = st.version;
   if (quiet()) say("Settings are kept on this computer.");

@@ -17,4 +17,4 @@ Nothing to install: Python is included (Intel and Apple silicon).
 
 RetroAchievements: put your username and Web API key (retroachievements.org,
 Settings, Keys) in Retro Shelf's Settings. A key already saved by xeRAbora
-or Wiibora is used by itself.
+is used by itself.

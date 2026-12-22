@@ -1,5 +1,5 @@
 """Wii and GameCube: discs onto the USB drive the way USB Loader GX and
-Nintendont look for them, and Wiibora onto the SD card.
+Nintendont look for them, and xeRAbora's address onto the SD card.
 
   wbfs/Title [ID6]/ID6.wbfs (.wbf1...)   Wii, split under 4 GB for FAT32
   games/Title [ID6]/game.iso             GameCube (disc2.iso), Nintendont
@@ -132,7 +132,7 @@ def known_titles(g):
 def check_ra(g):
     if g["kind"] != "Wii":
         g["ra"] = {"state": "gc"}
-        g["ra_note"] = "GameCube: plays through Nintendont; Wiibora does Wii games only"
+        g["ra_note"] = "GameCube: plays through Nintendont, not tracked yet"
         return
     r = ra.check("wii", g.get("hash", ""), titles=known_titles(g), gid=g["id"], rev=g["rev"], allow_pick=True)
     g["ra"] = r
@@ -338,7 +338,7 @@ def to_iso(g, dst):
 
 
 def remember_hash(gid, md5):
-    """Tell Wiibora (xeRAbora's game list) which hash goes with the game ID."""
+    """Tell xeRAbora (its game list) which hash goes with the game ID."""
     if common.IS_WIN:
         base = os.path.join(os.environ.get("LOCALAPPDATA") or os.environ.get("APPDATA") or "", "xerabora")
     else:
@@ -420,20 +420,27 @@ def install_one(g, drive):
 
 # ---------------------------------------------------------------- the SD card
 
-# Our USB Loader GX has Wiibora inside: all it needs from us is the address
-# of the computer running Wiibora, in its own settings. (It can also find
+# USB Loader GX RA, our build, has wiira inside: all it needs from us is the
+# address of the computer running xeRAbora, in its own settings. (It can also find
 # that by itself, so nothing breaks when this was never set.)
 
 LOADER = os.path.join("apps", "usbloader_gx")
-PC_LINE = re.compile(r"(?m)^WiiboraPC[ \t]*=[ \t]*([^\r\n]*)")
+# Its first versions called the setting WiiboraPC; later ones read that too
+# and save it as RAServerIP.
+PC_LINE = re.compile(r"(?m)^(RAServerIP|WiiboraPC)[ \t]*=[ \t]*([^\r\n]*)")
 
 
-def has_wiibora(sd):
-    """The USB Loader GX on this card is the build with Wiibora in it."""
+def _boot_has(sd, word):
     try:
-        return b"WiiboraPC" in open(os.path.join(sd, LOADER, "boot.dol"), "rb").read()
+        with open(os.path.join(sd, LOADER, "boot.dol"), "rb") as f:
+            return word in f.read()
     except OSError:
         return False
+
+
+def has_ra(sd):
+    """The USB Loader GX on this card is the RA build, new or old."""
+    return _boot_has(sd, b"RAServerIP") or _boot_has(sd, b"WiiboraPC")
 
 
 def sd_target(sd):
@@ -444,19 +451,19 @@ def sd_target(sd):
     except OSError:
         return None
     m = PC_LINE.search(text)
-    return m.group(1).strip() if m else ""
+    return m.group(2).strip() if m else ""
 
 
 def setup_sd(sd, ip=""):
     if not os.path.exists(os.path.join(sd, LOADER, "boot.dol")):
-        return ("USB Loader GX is not on this card (apps/usbloader_gx/boot.dol). Put our build there, the one with "
-                "Wiibora in it, then do this again.")
+        return ("USB Loader GX is not on this card (apps/usbloader_gx/boot.dol). Put "
+                "USB Loader GX RA there, then do this again.")
     ip = ip or common.my_ip()
     if not ip:
         return "Could not tell this computer's network address: type it in."
     report = []
-    if not has_wiibora(sd):
-        report.append("The USB Loader GX on this card is not the build with Wiibora in it: achievements need that one.")
+    if not has_ra(sd):
+        report.append("The USB Loader GX on this card is not USB Loader GX RA: achievements need that one.")
     cfg = os.path.join(sd, LOADER, "GXGlobal.cfg")
     text = open(cfg, encoding="latin-1", newline="").read() if os.path.exists(cfg) else ""
     if "USB Loader GX R" not in text:
@@ -464,9 +471,10 @@ def setup_sd(sd, ip=""):
                       "for this computer by itself (Settings, RetroAchievements, Find my PC now).")
         return "\n".join(report)
     if PC_LINE.search(text):
-        new = PC_LINE.sub(lambda m: f"WiiboraPC = {ip}", text, count=1)
+        new = PC_LINE.sub(lambda m: f"{m.group(1)} = {ip}", text)
     else:
-        new = text + ("" if text.endswith("\n") else "\n") + f"WiiboraPC = {ip}\n"
+        name = "RAServerIP" if _boot_has(sd, b"RAServerIP") else "WiiboraPC"
+        new = text + ("" if text.endswith("\n") else "\n") + f"{name} = {ip}\n"
     if new != text:
         tmp = cfg + ".new"
         with open(tmp, "w", encoding="latin-1", newline="") as f:

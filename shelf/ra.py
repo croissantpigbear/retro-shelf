@@ -2,7 +2,7 @@
 (one request per console, kept a day), and a game's named hashes (which
 disc versions its set supports). Uses the RA Web API: a username and the
 Web API key from retroachievements.org/settings. A key saved by xeRAbora
-or Wiibora is picked up when Retro Shelf has none of its own."""
+is picked up when Retro Shelf has none of its own."""
 
 import json
 import os
@@ -29,7 +29,7 @@ def credentials():
     user, key = s.get("ra_user", ""), s.get("ra_key", "")
     if user and key:
         return user, key, "Retro Shelf"
-    # xeRAbora / Wiibora keep them in their config folder
+    # xeRAbora keeps them in its config folder
     if common.IS_WIN:
         base = os.path.join(os.environ.get("LOCALAPPDATA") or os.environ.get("APPDATA") or "", "xerabora")
     else:
